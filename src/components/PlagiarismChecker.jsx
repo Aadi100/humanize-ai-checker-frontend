@@ -10,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { checkPlagiarism } from "../api/client";
+import { CHIP_BTN, ICON_BTN, PRIMARY_BTN, SEG_BTN, revealOnSmallScreens } from "../ui";
 
 const MAX_CHARS = 15000;
 const MAX_REFERENCE_CHARS = 100000;
@@ -224,6 +225,7 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const fileInputRef = useRef(null);
+  const essayCardRef = useRef(null);
 
   const webAvailable = Boolean(capabilities?.web_search);
   const webActive = searchWeb && webAvailable;
@@ -310,6 +312,7 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
       const firstFlagged = res.sentences.find((s) => s.match_type !== "none");
       setSelectedIdx(firstFlagged ? firstFlagged.index : 0);
       setTab("matches");
+      revealOnSmallScreens(essayCardRef);
     } catch (err) {
       setError(err.message || "Failed to check similarity.");
     } finally {
@@ -342,13 +345,13 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
 
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Left sheet: essay */}
-        <div className="flex flex-col rounded-lg border border-stone-200 bg-white">
+        <div ref={essayCardRef} className="flex scroll-mt-4 flex-col rounded-lg border border-stone-200 bg-white">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-4 py-2.5">
             <div className="flex items-center gap-1 rounded-md bg-stone-100 p-0.5">
               <button
                 type="button"
                 onClick={() => setTab("edit")}
-                className={`rounded px-2.5 py-1 text-xs font-medium transition ${
+                className={`${SEG_BTN} ${
                   tab === "edit" ? "bg-white text-zinc-900 shadow-2xs" : "text-zinc-600 hover:text-zinc-900"
                 }`}
               >
@@ -358,7 +361,7 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
                 type="button"
                 disabled={!result}
                 onClick={() => setTab("matches")}
-                className={`rounded px-2.5 py-1 text-xs font-medium transition disabled:opacity-40 ${
+                className={`${SEG_BTN} disabled:opacity-40 ${
                   tab === "matches" ? "bg-white text-zinc-900 shadow-2xs" : "text-zinc-600 hover:text-zinc-900"
                 }`}
               >
@@ -376,7 +379,7 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
                   setTab("edit");
                   setError("");
                 }}
-                className="rounded border border-stone-200 bg-[#FAF9F6] px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-stone-100"
+                className={CHIP_BTN}
               >
                 Load sample
               </button>
@@ -390,13 +393,31 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
                     setError("");
                   }}
                   title="Clear essay"
-                  className="rounded p-1 text-zinc-400 hover:bg-stone-100 hover:text-zinc-700"
+                  aria-label="Clear essay"
+                  className={ICON_BTN}
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                 </button>
               )}
             </div>
           </div>
+
+          {result && tab === "matches" && (
+            // Phones/tablets: the full report card sits below this one, so summarise here.
+            <div className="flex items-center justify-between gap-3 border-b border-stone-200 bg-[#FDFCF9] px-4 py-2.5 lg:hidden">
+              <span className="flex items-baseline gap-2">
+                <span className={`font-mono text-xl font-semibold tabular-nums ${theme.text}`}>
+                  {Math.round(result.similarity_percent)}%
+                </span>
+                <span className="text-xs text-zinc-500">
+                  similar · {flaggedCount}/{result.sentence_count} sentences
+                </span>
+              </span>
+              <span className={`inline-flex shrink-0 items-center rounded border px-2 py-0.5 text-[11px] font-medium ${theme.badge}`}>
+                {result.verdict}
+              </span>
+            </div>
+          )}
 
           <div className="flex flex-1 flex-col p-4">
             {tab === "edit" || !result ? (
@@ -410,7 +431,7 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
                 aria-label="Essay to check for plagiarism"
                 placeholder="Paste your essay here..."
                 rows={15}
-                className="w-full flex-1 resize-y bg-transparent text-[15px] leading-[1.75] text-zinc-800 placeholder:text-zinc-400 focus:outline-none"
+                className="w-full flex-1 resize-y bg-transparent text-base leading-[1.75] text-zinc-800 placeholder:text-zinc-400 focus:outline-none sm:text-[15px]"
               />
             ) : (
               <div className="flex-1 overflow-y-auto">
@@ -433,7 +454,7 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
               type="button"
               disabled={loading}
               onClick={handleCheck}
-              className="rounded-md bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+              className={`${PRIMARY_BTN} w-full sm:w-auto`}
             >
               {loading ? (webActive ? "Searching sources..." : "Comparing...") : "Check similarity"}
             </button>
@@ -442,7 +463,7 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
 
         {/* Right sheet: sources + report */}
         <div className="flex flex-col rounded-lg border border-stone-200 bg-white">
-          <div className="flex items-center justify-between border-b border-stone-200 px-4 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-stone-200 px-4 py-2.5">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
               Sources &amp; Similarity Report
             </h2>
@@ -543,7 +564,7 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
 
               {references.map((ref, idx) => (
                 <div key={ref.key} className="rounded-lg border border-stone-200 bg-[#FDFCF9]">
-                  <div className="flex items-center gap-2 border-b border-stone-200 px-3 py-1.5">
+                  <div className="flex items-center gap-2 border-b border-stone-200 py-0.5 pl-3 pr-1 sm:py-1.5 sm:pr-3">
                     <FileText className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
                     <input
                       value={ref.name}
@@ -551,7 +572,7 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
                       onChange={(e) => updateReference(ref.key, { name: e.target.value })}
                       aria-label={`Reference ${idx + 1} name`}
                       placeholder={`Reference ${idx + 1} name`}
-                      className="min-w-0 flex-1 bg-transparent text-xs font-medium text-zinc-800 placeholder:text-zinc-400 focus:outline-none"
+                      className="min-h-10 min-w-0 flex-1 bg-transparent text-base font-medium text-zinc-800 placeholder:text-zinc-400 focus:outline-none sm:min-h-0 sm:text-xs"
                     />
                     <span className="shrink-0 font-mono text-[11px] tabular-nums text-zinc-500">
                       {ref.text.length.toLocaleString()}
@@ -560,9 +581,10 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
                       type="button"
                       onClick={() => setReferences((refs) => refs.filter((r) => r.key !== ref.key))}
                       title="Remove reference"
-                      className="rounded p-0.5 text-zinc-400 hover:bg-stone-100 hover:text-zinc-700"
+                      aria-label={`Remove reference ${idx + 1}`}
+                      className={ICON_BTN}
                     >
-                      <X className="h-3.5 w-3.5" />
+                      <X className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                     </button>
                   </div>
                   <textarea
@@ -572,24 +594,20 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
                     aria-label={`Reference ${idx + 1} text`}
                     placeholder="Paste the source text (article, textbook passage, classmate's essay)..."
                     rows={4}
-                    className="w-full resize-y bg-transparent px-3 py-2 text-[13px] leading-relaxed text-zinc-700 placeholder:text-zinc-400 focus:outline-none"
+                    className="w-full resize-y bg-transparent px-3 py-2 text-base leading-relaxed text-zinc-700 placeholder:text-zinc-400 focus:outline-none sm:text-[13px]"
                   />
                 </div>
               ))}
 
               {references.length < MAX_REFERENCES && (
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => addReference()}
-                    className="inline-flex items-center gap-1.5 rounded border border-stone-200 bg-[#FAF9F6] px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-stone-100"
-                  >
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+                  <button type="button" onClick={() => addReference()} className={CHIP_BTN}>
                     <Plus className="h-3 w-3" /> Paste reference
                   </button>
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 rounded border border-stone-200 bg-[#FAF9F6] px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-stone-100"
+                    className={CHIP_BTN}
                   >
                     <Upload className="h-3 w-3" /> Upload .txt / .md
                   </button>

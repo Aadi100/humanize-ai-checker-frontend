@@ -37,12 +37,12 @@ export default function MetricsPanel({ metrics }) {
 
   return (
     <div
-      className={`grid grid-cols-2 divide-y divide-stone-200 overflow-hidden rounded-lg border border-stone-200 bg-[#FDFCF9] sm:divide-x sm:divide-y-0 ${
+      className={`grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-stone-200 bg-stone-200 ${
         cells.length === 5 ? "sm:grid-cols-5" : "sm:grid-cols-4"
       }`}
     >
       {cells.map((cell) => (
-        <div key={cell.label} className="p-3">
+        <div key={cell.label} className="min-w-0 bg-[#FDFCF9] p-3 last:odd:col-span-2 sm:last:odd:col-span-1">
           <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
             {cell.label}
           </p>

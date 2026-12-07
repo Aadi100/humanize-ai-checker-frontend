@@ -44,14 +44,14 @@ function Faq({ items }) {
   return (
     <div className="divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white">
       {items.map((item) => (
-        <details key={item.q} className="group px-4 py-3">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium text-zinc-900">
+        <details key={item.q} className="group px-4">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 text-sm font-medium text-zinc-900 [&::-webkit-details-marker]:hidden">
             <h3>{item.q}</h3>
-            <span aria-hidden="true" className="text-zinc-400 transition group-open:rotate-45">
+            <span aria-hidden="true" className="text-lg leading-none text-zinc-400 transition group-open:rotate-45">
               +
             </span>
           </summary>
-          <p className="mt-2 text-sm leading-relaxed text-zinc-600">{item.a}</p>
+          <p className="pb-4 text-sm leading-relaxed text-zinc-600">{item.a}</p>
         </details>
       ))}
     </div>
@@ -301,16 +301,20 @@ export function SiteFooter() {
           <span className="font-medium text-zinc-700">{SITE_NAME}</span>: a free AI checker, AI humanizer and
           plagiarism checker. Your text is never stored.
         </p>
-        <nav aria-label="Footer" className="flex flex-wrap gap-4">
-          <Link to="/" className="hover:text-zinc-900">
-            AI Checker
-          </Link>
-          <Link to="/plagiarism-checker" className="hover:text-zinc-900">
-            Plagiarism Checker
-          </Link>
-          <Link to="/privacy" className="hover:text-zinc-900">
-            Privacy
-          </Link>
+        <nav aria-label="Footer" className="-mx-2 flex flex-wrap sm:mx-0 sm:gap-4">
+          {[
+            ["/", "AI Checker"],
+            ["/plagiarism-checker", "Plagiarism Checker"],
+            ["/privacy", "Privacy"],
+          ].map(([to, label]) => (
+            <Link
+              key={to}
+              to={to}
+              className="inline-flex min-h-10 items-center px-2 hover:text-zinc-900 sm:min-h-0 sm:px-0"
+            >
+              {label}
+            </Link>
+          ))}
         </nav>
       </div>
     </footer>

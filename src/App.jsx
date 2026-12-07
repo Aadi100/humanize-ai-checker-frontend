@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   PenLine,
   Copy,
@@ -24,6 +24,7 @@ import {
 } from "./components/SeoContent";
 import { Link, RouterProvider, useRouter } from "./router";
 import { ROUTES, applyHead, resolveRoute } from "./seo/site";
+import { CHIP_BTN, ICON_BTN, PRIMARY_BTN, SECONDARY_BTN, SEG_BTN, revealOnSmallScreens } from "./ui";
 
 const SITE_URL = (import.meta.env.VITE_SITE_URL || "").trim().replace(/\/+$/, "");
 
@@ -90,6 +91,7 @@ function AppShell() {
   const [loadingAction, setLoadingAction] = useState(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const resultsRef = useRef(null);
 
   useEffect(() => {
     getCapabilities()
@@ -129,6 +131,7 @@ function AppShell() {
       const res = await checkText({ text, useMlDetector });
       setCheckResult(res);
       setInputTab("highlights");
+      revealOnSmallScreens(resultsRef);
     } catch (err) {
       setError(err.message || "Failed to analyze text.");
     } finally {
@@ -153,6 +156,7 @@ function AppShell() {
       });
       setHumanizeResult(res);
       setCheckResult(res.before_check);
+      revealOnSmallScreens(resultsRef);
     } catch (err) {
       setError(err.message || "Failed to rewrite text.");
     } finally {
@@ -210,104 +214,10 @@ function AppShell() {
             </span>
           </Link>
 
-          {/* Inline Control Strip (humanizer only) */}
-          {tool === "humanize" && (
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex rounded-md border border-stone-200 bg-stone-100 p-0.5">
-              {MODES.map((m) => {
-                const enabled = capabilities[m.id] !== false;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    disabled={!enabled}
-                    title={
-                      enabled
-                        ? m.label
-                        : `${m.label} is not enabled on this server`
-                    }
-                    onClick={() => setMode(m.id)}
-                    className={`rounded px-2.5 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${
-                      mode === m.id
-                        ? "bg-white text-zinc-900 shadow-2xs"
-                        : "text-zinc-600 hover:text-zinc-900"
-                    }`}
-                  >
-                    {m.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <label
-                htmlFor="tone-select"
-                className="text-xs text-zinc-500"
-              >
-                Tone
-              </label>
-              <select
-                id="tone-select"
-                value={tone}
-                onChange={(e) => setTone(e.target.value)}
-                className="rounded-md border border-stone-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-800 focus:border-zinc-400 focus:outline-none"
-              >
-                {TONES.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <label
-                htmlFor="strength-select"
-                className="text-xs text-zinc-500"
-              >
-                Strength
-              </label>
-              <select
-                id="strength-select"
-                value={strength}
-                onChange={(e) => setStrength(e.target.value)}
-                className="rounded-md border border-stone-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-800 focus:border-zinc-400 focus:outline-none"
-              >
-                {STRENGTHS.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <label
-              title={
-                capabilities.local
-                  ? "Include optional neural detector in AI check"
-                  : "Deep Scan requires optional server ML packages (requirements-ml.txt)"
-              }
-              className={`flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-2.5 py-1 text-xs ${
-                capabilities.local
-                  ? "cursor-pointer text-zinc-700"
-                  : "cursor-not-allowed text-zinc-400 opacity-60"
-              }`}
-            >
-              <input
-                type="checkbox"
-                disabled={!capabilities.local}
-                checked={useMlDetector}
-                onChange={(e) => setUseMlDetector(e.target.checked)}
-                className="h-3.5 w-3.5 rounded border-stone-300 accent-zinc-900 disabled:cursor-not-allowed"
-              />
-              <span>Deep Scan</span>
-            </label>
-          </div>
-          )}
         </div>
 
         {/* Tool switcher */}
-        <nav className="mx-auto flex max-w-7xl gap-5 px-4 sm:px-6" aria-label="Tools">
+        <nav className="mx-auto flex max-w-7xl gap-5 overflow-x-auto px-4 sm:px-6" aria-label="Tools">
           {TOOLS.map((t) => {
             const Icon = t.icon;
             const active = tool === t.id;
@@ -317,7 +227,7 @@ function AppShell() {
                 to={t.path}
                 aria-current={active ? "page" : undefined}
                 onNavigate={() => setError("")}
-                className={`-mb-px inline-flex items-center gap-1.5 border-b-2 pb-2.5 pt-1 text-xs font-medium transition ${
+                className={`-mb-px inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 pb-3 pt-2 text-[13px] font-medium transition sm:pb-2.5 sm:pt-1 sm:text-xs ${
                   active
                     ? "border-zinc-900 text-zinc-900"
                     : "border-transparent text-zinc-500 hover:text-zinc-800"
@@ -348,6 +258,92 @@ function AppShell() {
       ) : (
       <main className="mx-auto max-w-7xl space-y-4 px-4 py-5 sm:px-6">
         <PageIntro route={ROUTES["/"]} />
+
+        {/* Rewrite settings: a wrapped row on desktop, a compact grid on phones */}
+        <div
+          role="group"
+          aria-label="Rewrite settings"
+          className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3"
+        >
+          <div className="col-span-2 grid grid-cols-3 rounded-md border border-stone-200 bg-stone-100 p-0.5 sm:inline-flex">
+            {MODES.map((m) => {
+              const enabled = capabilities[m.id] !== false;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  disabled={!enabled}
+                  aria-pressed={mode === m.id}
+                  title={enabled ? m.label : `${m.label} is not enabled on this server`}
+                  onClick={() => setMode(m.id)}
+                  className={`min-h-10 rounded px-2.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-0 sm:py-1 sm:text-xs ${
+                    mode === m.id ? "bg-white text-zinc-900 shadow-2xs" : "text-zinc-600 hover:text-zinc-900"
+                  }`}
+                >
+                  {m.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-1.5">
+            <label htmlFor="tone-select" className="text-xs text-zinc-500">
+              Tone
+            </label>
+            <select
+              id="tone-select"
+              value={tone}
+              onChange={(e) => setTone(e.target.value)}
+              className="min-h-10 w-full rounded-md border border-stone-200 bg-white px-2.5 text-base font-medium text-zinc-800 focus:border-zinc-400 focus:outline-none sm:min-h-0 sm:w-auto sm:py-1 sm:text-xs"
+            >
+              {TONES.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-1.5">
+            <label htmlFor="strength-select" className="text-xs text-zinc-500">
+              Strength
+            </label>
+            <select
+              id="strength-select"
+              value={strength}
+              onChange={(e) => setStrength(e.target.value)}
+              className="min-h-10 w-full rounded-md border border-stone-200 bg-white px-2.5 text-base font-medium text-zinc-800 focus:border-zinc-400 focus:outline-none sm:min-h-0 sm:w-auto sm:py-1 sm:text-xs"
+            >
+              {STRENGTHS.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <label
+            title={
+              capabilities.local
+                ? "Include optional neural detector in AI check"
+                : "Deep Scan requires optional server ML packages (requirements-ml.txt)"
+            }
+            className={`col-span-2 flex min-h-10 items-center gap-2 rounded-md border border-stone-200 bg-white px-3 text-sm sm:min-h-0 sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs ${
+              capabilities.local ? "cursor-pointer text-zinc-700" : "cursor-not-allowed text-zinc-400 opacity-60"
+            }`}
+          >
+            <input
+              type="checkbox"
+              disabled={!capabilities.local}
+              checked={useMlDetector}
+              onChange={(e) => setUseMlDetector(e.target.checked)}
+              className="h-4 w-4 rounded border-stone-300 accent-zinc-900 disabled:cursor-not-allowed sm:h-3.5 sm:w-3.5"
+            />
+            <span>Deep Scan</span>
+            {!capabilities.local && <span className="text-xs text-zinc-400 sm:hidden">(not enabled)</span>}
+          </label>
+        </div>
+
         {error && (
           <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
             <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
@@ -375,7 +371,7 @@ function AppShell() {
                 <button
                   type="button"
                   onClick={() => setInputTab("edit")}
-                  className={`rounded px-2.5 py-1 text-xs font-medium transition ${
+                  className={`${SEG_BTN} ${
                     inputTab === "edit"
                       ? "bg-white text-zinc-900 shadow-2xs"
                       : "text-zinc-600 hover:text-zinc-900"
@@ -387,7 +383,7 @@ function AppShell() {
                   type="button"
                   disabled={!activeCheck}
                   onClick={() => setInputTab("highlights")}
-                  className={`rounded px-2.5 py-1 text-xs font-medium transition disabled:opacity-40 ${
+                  className={`${SEG_BTN} disabled:opacity-40 ${
                     inputTab === "highlights"
                       ? "bg-white text-zinc-900 shadow-2xs"
                       : "text-zinc-600 hover:text-zinc-900"
@@ -405,7 +401,7 @@ function AppShell() {
                     setInputTab("edit");
                     setError("");
                   }}
-                  className="rounded border border-stone-200 bg-[#FAF9F6] px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-stone-100"
+                  className={CHIP_BTN}
                 >
                   Load sample
                 </button>
@@ -420,9 +416,10 @@ function AppShell() {
                       setError("");
                     }}
                     title="Clear draft"
-                    className="rounded p-1 text-zinc-400 hover:bg-stone-100 hover:text-zinc-700"
+                    aria-label="Clear draft"
+                    className={ICON_BTN}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                   </button>
                 )}
               </div>
@@ -437,7 +434,7 @@ function AppShell() {
                   aria-label="Text to check for AI or humanize"
                   placeholder="Paste or write your draft here..."
                   rows={13}
-                  className="w-full flex-1 resize-y bg-transparent text-[15px] leading-[1.75] text-zinc-800 placeholder:text-zinc-400 focus:outline-none"
+                  className="w-full flex-1 resize-y bg-transparent text-base leading-[1.75] text-zinc-800 placeholder:text-zinc-400 focus:outline-none sm:text-[15px]"
                 />
               ) : (
                 <div className="flex-1 overflow-y-auto">
@@ -451,12 +448,12 @@ function AppShell() {
                 {wordCount} words · {text.length}/{MAX_CHARS}
               </span>
 
-              <div className="flex items-center gap-2">
+              <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
                 <button
                   type="button"
                   disabled={loadingAction !== null}
                   onClick={handleCheck}
-                  className="rounded-md border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-800 hover:bg-stone-50 disabled:opacity-50"
+                  className={SECONDARY_BTN}
                 >
                   {loadingAction === "check" ? "Checking..." : "Check AI"}
                 </button>
@@ -464,7 +461,7 @@ function AppShell() {
                   type="button"
                   disabled={loadingAction !== null}
                   onClick={handleHumanize}
-                  className="rounded-md bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+                  className={PRIMARY_BTN}
                 >
                   {loadingAction === "humanize" ? "Rewriting..." : "Humanize"}
                 </button>
@@ -473,24 +470,20 @@ function AppShell() {
           </div>
 
           {/* Right Sheet: Edited Copy & Telemetry */}
-          <div className="flex flex-col rounded-lg border border-stone-200 bg-white">
-            <div className="flex items-center justify-between border-b border-stone-200 px-4 py-2.5">
+          <div ref={resultsRef} className="flex scroll-mt-4 flex-col rounded-lg border border-stone-200 bg-white">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-4 py-2.5">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
                 Analysis &amp; Rewrite
               </h2>
               {humanizeResult ? (
                 <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleUseAsInput}
-                    className="inline-flex items-center gap-1.5 rounded border border-stone-200 bg-[#FAF9F6] px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-stone-100"
-                  >
+                  <button type="button" onClick={handleUseAsInput} className={CHIP_BTN}>
                     <ArrowLeftRight className="h-3 w-3" /> Move to draft
                   </button>
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="inline-flex items-center gap-1.5 rounded border border-stone-200 bg-[#FAF9F6] px-2.5 py-1 text-xs font-medium text-zinc-800 hover:bg-stone-100"
+                    className={`${CHIP_BTN} text-zinc-800`}
                   >
                     {copied ? (
                       <>
@@ -530,7 +523,7 @@ function AppShell() {
                   )}
                 </div>
               ) : (
-                <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-stone-200 bg-[#FDFCF9] p-10 text-center">
+                <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-stone-200 bg-[#FDFCF9] p-6 text-center sm:p-10">
                   <p className="font-editorial text-base font-medium text-zinc-800">
                     Nothing analyzed yet
                   </p>
