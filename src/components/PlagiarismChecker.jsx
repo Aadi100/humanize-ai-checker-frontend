@@ -537,7 +537,7 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
                 title={
                   webAvailable
                     ? "Search the web for the essay's most distinctive sentences"
-                    : "Web search isn't enabled on this server (BRAVE_SEARCH_API_KEY)"
+                    : "Web search isn't enabled on this server (TAVILY_API_KEY)"
                 }
                 className={`flex items-start gap-2.5 rounded-lg border border-stone-200 bg-[#FDFCF9] px-3 py-2.5 text-xs ${
                   webAvailable ? "cursor-pointer text-zinc-700" : "cursor-not-allowed text-zinc-400"
