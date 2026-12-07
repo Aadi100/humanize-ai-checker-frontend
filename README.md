@@ -21,10 +21,31 @@ npm run dev
 Open `http://localhost:5173`. In development, Vite forwards `/api` to the backend.
 
 ## Production
+Set your public origin in `.env` first. It's used for canonical URLs, Open Graph tags and `sitemap.xml`:
+```
+VITE_SITE_URL=https://yourdomain.com
+```
+Then build:
 ```powershell
 npm run build
 ```
-Serve `dist/` and proxy `/api` to the backend with a reverse proxy. The backend repo has an example nginx config in `deploy/nginx.conf.example`.
+The build bundles the app, then **prerenders every page to static HTML** (`scripts/prerender.mjs`). Search engines and link previews get the full content and the right tags for each page without running JavaScript; React then takes over the page in the browser. Output:
+
+| File | URL |
+|---|---|
+| `dist/index.html` | `/`: AI Checker & Humanizer |
+| `dist/plagiarism-checker.html` | `/plagiarism-checker` |
+| `dist/privacy.html` | `/privacy` |
+| `dist/404.html` | served for unknown URLs with status 404 (`noindex`) |
+| `dist/sitemap.xml`, `dist/robots.txt` | generated from the routes (the sitemap needs `VITE_SITE_URL`) |
+
+Serve `dist/` with clean URLs (`/page` → `page.html`) and proxy `/api` to the backend. The backend repo's `deploy/nginx.conf.example` covers this, plus redirects to one canonical URL per page, gzip, caching and security headers.
+
+### SEO
+- Each page has its own title, meta description, H1, canonical URL, Open Graph and Twitter card tags, and JSON-LD structured data (`WebSite`, `WebApplication`, `FAQPage`, `BreadcrumbList`). All of it is defined in [`src/seo/site.js`](src/seo/site.js).
+- Tool tabs and the footer use real `<a href>` links, so crawlers can follow them.
+- `public/` holds the favicon, app icons, web manifest and the 1200×630 social preview image (`og-image.png`).
+- To add a page, add it to `ROUTES` in `src/seo/site.js` and render it in `App.jsx`. The prerenderer and sitemap pick it up automatically.
 
 ### Optional visitor analytics
 Copy `.env.example` to `.env` and set either:

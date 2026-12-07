@@ -407,6 +407,7 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
                   setText(e.target.value);
                   if (result) setResult(null);
                 }}
+                aria-label="Essay to check for plagiarism"
                 placeholder="Paste your essay here..."
                 rows={15}
                 className="w-full flex-1 resize-y bg-transparent text-[15px] leading-[1.75] text-zinc-800 placeholder:text-zinc-400 focus:outline-none"
@@ -445,7 +446,7 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
             <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
               Sources &amp; Similarity Report
             </h2>
-            <span className="text-xs text-zinc-400">Nothing you paste is stored</span>
+            <span className="text-xs text-zinc-500">Nothing you paste is stored</span>
           </div>
 
           <div className="flex flex-1 flex-col space-y-4 p-4">
@@ -506,7 +507,7 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Compare against</h3>
-                <span className="text-[11px] text-zinc-400">
+                <span className="text-[11px] text-zinc-500">
                   {references.length}/{MAX_REFERENCES} references
                 </span>
               </div>
@@ -548,10 +549,11 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
                       value={ref.name}
                       maxLength={120}
                       onChange={(e) => updateReference(ref.key, { name: e.target.value })}
+                      aria-label={`Reference ${idx + 1} name`}
                       placeholder={`Reference ${idx + 1} name`}
                       className="min-w-0 flex-1 bg-transparent text-xs font-medium text-zinc-800 placeholder:text-zinc-400 focus:outline-none"
                     />
-                    <span className="shrink-0 font-mono text-[11px] tabular-nums text-zinc-400">
+                    <span className="shrink-0 font-mono text-[11px] tabular-nums text-zinc-500">
                       {ref.text.length.toLocaleString()}
                     </span>
                     <button
@@ -567,6 +569,7 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
                     value={ref.text}
                     maxLength={MAX_REFERENCE_CHARS}
                     onChange={(e) => updateReference(ref.key, { text: e.target.value })}
+                    aria-label={`Reference ${idx + 1} text`}
                     placeholder="Paste the source text (article, textbook passage, classmate's essay)..."
                     rows={4}
                     className="w-full resize-y bg-transparent px-3 py-2 text-[13px] leading-relaxed text-zinc-700 placeholder:text-zinc-400 focus:outline-none"

@@ -14,10 +14,22 @@ import ScoreGauge from "./components/ScoreGauge";
 import SentenceHighlighter from "./components/SentenceHighlighter";
 import MetricsPanel from "./components/MetricsPanel";
 import PlagiarismChecker from "./components/PlagiarismChecker";
+import {
+  HomeContent,
+  NotFoundPage,
+  PageIntro,
+  PlagiarismContent,
+  PrivacyPage,
+  SiteFooter,
+} from "./components/SeoContent";
+import { Link, RouterProvider, useRouter } from "./router";
+import { ROUTES, applyHead, resolveRoute } from "./seo/site";
+
+const SITE_URL = (import.meta.env.VITE_SITE_URL || "").trim().replace(/\/+$/, "");
 
 const TOOLS = [
-  { id: "humanize", label: "AI Checker & Humanizer", icon: Sparkles },
-  { id: "plagiarism", label: "Plagiarism Checker", icon: ScanSearch },
+  { id: "humanize", path: "/", label: "AI Checker & Humanizer", icon: Sparkles },
+  { id: "plagiarism", path: "/plagiarism-checker", label: "Plagiarism Checker", icon: ScanSearch },
 ];
 
 const MAX_CHARS = 15000;
@@ -43,14 +55,29 @@ const STRENGTHS = [
   { id: "strong", label: "Strong" },
 ];
 
-export default function App() {
+export default function App({ initialPath }) {
+  return (
+    <RouterProvider initialPath={initialPath}>
+      <AppShell />
+    </RouterProvider>
+  );
+}
+
+function AppShell() {
+  const { path } = useRouter();
+  const route = resolveRoute(path);
+  const tool = route.key;
+
+  useEffect(() => {
+    applyHead(route, SITE_URL);
+  }, [route]);
+
   const [text, setText] = useState("");
   const [mode, setMode] = useState("fast");
   const [tone, setTone] = useState("natural");
   const [strength, setStrength] = useState("medium");
   const [useMlDetector, setUseMlDetector] = useState(false);
 
-  const [tool, setTool] = useState("humanize");
   const [capabilities, setCapabilities] = useState({
     fast: true,
     cloud: true,
@@ -169,19 +196,19 @@ export default function App() {
       {/* Editorial Masthead */}
       <header className="border-b border-stone-200 bg-[#FAF9F6]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-stone-300 bg-white text-zinc-800">
-              <PenLine className="h-4 w-4" />
-            </div>
-            <div className="flex items-baseline gap-3">
-              <h1 className="font-editorial text-lg font-semibold tracking-tight text-zinc-900">
+          <Link to="/" className="flex items-center gap-3" aria-label="Humanizer & AI Checker home">
+            <span className="flex h-8 w-8 items-center justify-center rounded-md border border-stone-300 bg-white text-zinc-800">
+              <PenLine className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span className="flex items-baseline gap-3">
+              <span className="font-editorial text-lg font-semibold tracking-tight text-zinc-900">
                 Humanizer &amp; AI Checker
-              </h1>
-              <span className="hidden text-xs text-zinc-500 sm:inline">
-                Pattern inspection &amp; editorial rewriting
               </span>
-            </div>
-          </div>
+              <span className="hidden text-xs text-zinc-500 sm:inline">
+                AI detection, humanizing &amp; plagiarism checks
+              </span>
+            </span>
+          </Link>
 
           {/* Inline Control Strip (humanizer only) */}
           {tool === "humanize" && (
@@ -285,34 +312,42 @@ export default function App() {
             const Icon = t.icon;
             const active = tool === t.id;
             return (
-              <button
+              <Link
                 key={t.id}
-                type="button"
+                to={t.path}
                 aria-current={active ? "page" : undefined}
-                onClick={() => {
-                  setTool(t.id);
-                  setError("");
-                }}
+                onNavigate={() => setError("")}
                 className={`-mb-px inline-flex items-center gap-1.5 border-b-2 pb-2.5 pt-1 text-xs font-medium transition ${
                   active
                     ? "border-zinc-900 text-zinc-900"
                     : "border-transparent text-zinc-500 hover:text-zinc-800"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                 {t.label}
-              </button>
+              </Link>
             );
           })}
         </nav>
       </header>
 
-      {tool === "plagiarism" ? (
-        <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
+      {tool === "privacy" ? (
+        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+          <PrivacyPage />
+        </main>
+      ) : tool === "notFound" ? (
+        <main className="mx-auto max-w-7xl px-4 sm:px-6">
+          <NotFoundPage />
+        </main>
+      ) : tool === "plagiarism" ? (
+        <main className="mx-auto max-w-7xl space-y-4 px-4 py-5 sm:px-6">
+          <PageIntro route={ROUTES["/plagiarism-checker"]} />
           <PlagiarismChecker text={text} setText={setText} capabilities={capabilities} />
+          <PlagiarismContent />
         </main>
       ) : (
       <main className="mx-auto max-w-7xl space-y-4 px-4 py-5 sm:px-6">
+        <PageIntro route={ROUTES["/"]} />
         {error && (
           <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
             <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
@@ -399,6 +434,7 @@ export default function App() {
                   value={text}
                   maxLength={MAX_CHARS}
                   onChange={(e) => setText(e.target.value)}
+                  aria-label="Text to check for AI or humanize"
                   placeholder="Paste or write your draft here..."
                   rows={13}
                   className="w-full flex-1 resize-y bg-transparent text-[15px] leading-[1.75] text-zinc-800 placeholder:text-zinc-400 focus:outline-none"
@@ -468,7 +504,7 @@ export default function App() {
                   </button>
                 </div>
               ) : (
-                <span className="text-xs text-zinc-400">Ready</span>
+                <span className="text-xs text-zinc-500">Ready</span>
               )}
             </div>
 
@@ -533,8 +569,10 @@ export default function App() {
             </div>
           </div>
         </section>
+        <HomeContent />
       </main>
       )}
+      <SiteFooter />
     </div>
   );
 }

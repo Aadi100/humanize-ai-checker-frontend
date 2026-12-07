@@ -1,0 +1,318 @@
+import { ArrowRight } from "lucide-react";
+import { Link } from "../router";
+import { ROUTES, SITE_NAME } from "../seo/site";
+
+function Section({ id, title, children }) {
+  return (
+    <section aria-labelledby={id} className="border-t border-stone-200 pt-8">
+      <h2 id={id} className="font-editorial text-xl font-semibold tracking-tight text-zinc-900">
+        {title}
+      </h2>
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+function Steps({ items }) {
+  return (
+    <ol className="grid gap-4 sm:grid-cols-3">
+      {items.map((item, idx) => (
+        <li key={item.title} className="rounded-lg border border-stone-200 bg-white p-4">
+          <span className="font-mono text-xs font-semibold text-zinc-500">0{idx + 1}</span>
+          <h3 className="mt-1 text-sm font-semibold text-zinc-900">{item.title}</h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">{item.body}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function FeatureList({ items }) {
+  return (
+    <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+      {items.map((item) => (
+        <div key={item.title}>
+          <dt className="text-sm font-semibold text-zinc-900">{item.title}</dt>
+          <dd className="mt-1 text-sm leading-relaxed text-zinc-600">{item.body}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Faq({ items }) {
+  return (
+    <div className="divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white">
+      {items.map((item) => (
+        <details key={item.q} className="group px-4 py-3">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium text-zinc-900">
+            <h3>{item.q}</h3>
+            <span aria-hidden="true" className="text-zinc-400 transition group-open:rotate-45">
+              +
+            </span>
+          </summary>
+          <p className="mt-2 text-sm leading-relaxed text-zinc-600">{item.a}</p>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+function CrossLink({ to, title, body }) {
+  return (
+    <Link
+      to={to}
+      className="group flex items-center justify-between gap-4 rounded-lg border border-stone-200 bg-white p-4 transition hover:border-zinc-400"
+    >
+      <span>
+        <span className="block text-sm font-semibold text-zinc-900">{title}</span>
+        <span className="mt-0.5 block text-sm text-zinc-600">{body}</span>
+      </span>
+      <ArrowRight className="h-4 w-4 shrink-0 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-zinc-800" />
+    </Link>
+  );
+}
+
+export function PageIntro({ route }) {
+  return (
+    <div className="max-w-3xl">
+      <h1 className="font-editorial text-2xl font-semibold tracking-tight text-zinc-900 sm:text-[28px]">
+        {route.h1}
+      </h1>
+      {route.intro && <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">{route.intro}</p>}
+    </div>
+  );
+}
+
+export function HomeContent() {
+  return (
+    <div className="space-y-10 pb-4 pt-6">
+      <Section id="how-ai-checker-works" title="How the AI checker works">
+        <Steps
+          items={[
+            {
+              title: "Paste your draft",
+              body: "Add an essay, email, blog post or report of up to 15,000 characters. No account is needed.",
+            },
+            {
+              title: "See the AI signal",
+              body: "Each sentence is marked low, mixed or high, with the reasons it was flagged: stock phrases, even rhythm or repeated openings.",
+            },
+            {
+              title: "Humanize and re-check",
+              body: "Rewrite in your chosen tone and strength, then compare the AI score before and after.",
+            },
+          ]}
+        />
+      </Section>
+
+      <Section id="what-it-measures" title="What the AI detector measures">
+        <FeatureList
+          items={[
+            {
+              title: "Burstiness",
+              body: "Human writing mixes short and long sentences. Very even sentence lengths are a common sign of AI-generated text.",
+            },
+            {
+              title: "AI clichés",
+              body: "Phrases that language models overuse, such as “delve into”, “a testament to” and “plays a crucial role”.",
+            },
+            {
+              title: "Lexical variety",
+              body: "How varied your vocabulary is, adjusted for length so short and long texts can be compared fairly.",
+            },
+            {
+              title: "Sentence openings",
+              body: "Formal transitions such as “Furthermore,” and “Moreover,”, and sentences that start the same way repeatedly.",
+            },
+          ]}
+        />
+      </Section>
+
+      <Section id="ai-humanizer" title="Rewrite AI text so it sounds natural">
+        <FeatureList
+          items={[
+            {
+              title: "Fast Polish",
+              body: "Instant and offline. It swaps overused phrases for plain words, adds natural contractions and breaks up long, uniform sentences. Your paragraphs stay intact.",
+            },
+            {
+              title: "Tone and strength",
+              body: "Choose a natural, casual, professional or academic tone, and a light, medium or strong rewrite. Academic and professional tones never add casual contractions.",
+            },
+            {
+              title: "Smart AI and Offline AI",
+              body: "Deeper rewrites that preserve every fact, available when the server has them enabled.",
+            },
+            {
+              title: "Before and after scores",
+              body: "Every rewrite is checked again, so you can see how much the AI signal dropped.",
+            },
+          ]}
+        />
+      </Section>
+
+      <Section id="faq" title="Frequently asked questions">
+        <Faq items={ROUTES["/"].faq} />
+      </Section>
+
+      <CrossLink
+        to="/plagiarism-checker"
+        title="Check your essay for plagiarism too"
+        body="Compare it with source texts or the web and see matching sentences with links."
+      />
+    </div>
+  );
+}
+
+export function PlagiarismContent() {
+  return (
+    <div className="space-y-10 pb-4 pt-6">
+      <Section id="how-plagiarism-checker-works" title="How the plagiarism checker works">
+        <Steps
+          items={[
+            {
+              title: "Add your essay and sources",
+              body: "Paste your essay, then paste or upload up to three reference texts. Turn on web search when it’s available.",
+            },
+            {
+              title: "Every sentence is compared",
+              body: "Overlapping word sequences and in-order word runs are compared, so lightly reworded sentences are still caught.",
+            },
+            {
+              title: "Review highlighted matches",
+              body: "Each source has its own colour. Click a sentence to see the matching passage and a link to the source.",
+            },
+          ]}
+        />
+      </Section>
+
+      <Section id="match-types" title="Exact, near-exact and partial matches">
+        <FeatureList
+          items={[
+            {
+              title: "Exact match",
+              body: "The sentence appears in the source word for word, or almost word for word. Quote it and cite it, or rewrite it.",
+            },
+            {
+              title: "Near-exact match",
+              body: "Most of the sentence matches in the same order, with only a few words changed. Swapping synonyms is still close paraphrasing.",
+            },
+            {
+              title: "Partial overlap",
+              body: "A substantial part of the sentence overlaps with the source. Check whether that part needs a citation.",
+            },
+            {
+              title: "Similarity score",
+              body: "The share of your essay’s words that sit in matching sentences, broken down by source.",
+            },
+          ]}
+        />
+      </Section>
+
+      <Section id="avoid-plagiarism" title="Tips for avoiding accidental plagiarism">
+        <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-zinc-600">
+          <li>Put borrowed wording in quotation marks and cite the source straight away while you draft.</li>
+          <li>Paraphrase by restating the idea in your own structure, not by swapping a few words.</li>
+          <li>Keep a list of every source you read, so citations are easy to add later.</li>
+          <li>Run a check before you submit, and fix any exact or near-exact matches that aren&rsquo;t cited.</li>
+        </ul>
+      </Section>
+
+      <Section id="faq" title="Frequently asked questions">
+        <Faq items={ROUTES["/plagiarism-checker"].faq} />
+      </Section>
+
+      <CrossLink
+        to="/"
+        title="Check whether your writing reads as AI-generated"
+        body="Get sentence-by-sentence AI detection and a humanizer that keeps your facts."
+      />
+    </div>
+  );
+}
+
+export function PrivacyPage() {
+  return (
+    <article className="max-w-3xl space-y-6 py-2 text-sm leading-relaxed text-zinc-700">
+      <PageIntro route={ROUTES["/privacy"]} />
+      <section className="space-y-2">
+        <h2 className="font-editorial text-lg font-semibold text-zinc-900">Your text</h2>
+        <p>
+          Text you check, rewrite or compare for plagiarism, including reference texts, is processed in memory to give
+          you a result and is then discarded. It is never written to a database or log.
+        </p>
+      </section>
+      <section className="space-y-2">
+        <h2 className="font-editorial text-lg font-semibold text-zinc-900">Third-party processing</h2>
+        <p>
+          Your text only leaves our server when you choose a feature that needs it. <strong>Smart AI</strong> sends the
+          text to our AI rewriting provider to produce the rewrite. <strong>Web search</strong> in the plagiarism
+          checker sends short phrases from your essay to a search provider to find matching pages. Fast Polish, the AI
+          checker and reference-text comparison run entirely on our server.
+        </p>
+      </section>
+      <section className="space-y-2">
+        <h2 className="font-editorial text-lg font-semibold text-zinc-900">Anonymous usage statistics</h2>
+        <p>
+          We count visits and tool uses to understand traffic. Each record contains the event type, the time, the word
+          count, scores and the options used. It never contains your text. To count unique visitors, your IP address is
+          turned into a salted hash that changes every day, and the raw IP address is never stored. IP addresses are
+          held in memory for about a minute for rate limiting.
+        </p>
+      </section>
+      <section className="space-y-2">
+        <h2 className="font-editorial text-lg font-semibold text-zinc-900">Cookies</h2>
+        <p>
+          The site does not set tracking cookies. If privacy-friendly analytics such as Cloudflare Web Analytics or
+          Umami are enabled, they work without cookies.
+        </p>
+      </section>
+    </article>
+  );
+}
+
+export function NotFoundPage() {
+  return (
+    <div className="mx-auto max-w-xl py-16 text-center">
+      <p className="font-mono text-sm text-zinc-500">404</p>
+      <h1 className="mt-2 font-editorial text-2xl font-semibold text-zinc-900">Page not found</h1>
+      <p className="mt-2 text-sm text-zinc-600">This page doesn&rsquo;t exist. Try one of the tools instead:</p>
+      <div className="mt-6 flex flex-wrap justify-center gap-3 text-sm">
+        <Link to="/" className="rounded-md bg-zinc-900 px-3.5 py-1.5 font-medium text-white hover:bg-zinc-800">
+          AI Checker &amp; Humanizer
+        </Link>
+        <Link
+          to="/plagiarism-checker"
+          className="rounded-md border border-stone-300 bg-white px-3.5 py-1.5 font-medium text-zinc-800 hover:bg-stone-50"
+        >
+          Plagiarism Checker
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className="mt-10 border-t border-stone-200">
+      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p>
+          <span className="font-medium text-zinc-700">{SITE_NAME}</span>: a free AI checker, AI humanizer and
+          plagiarism checker. Your text is never stored.
+        </p>
+        <nav aria-label="Footer" className="flex flex-wrap gap-4">
+          <Link to="/" className="hover:text-zinc-900">
+            AI Checker
+          </Link>
+          <Link to="/plagiarism-checker" className="hover:text-zinc-900">
+            Plagiarism Checker
+          </Link>
+          <Link to="/privacy" className="hover:text-zinc-900">
+            Privacy
+          </Link>
+        </nav>
+      </div>
+    </footer>
+  );
+}

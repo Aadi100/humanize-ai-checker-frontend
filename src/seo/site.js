@@ -1,0 +1,267 @@
+// Single source of truth for page metadata. Imported by the React app (client-side
+// navigation) and by scripts/prerender.mjs (static HTML generation at build time).
+// Plain ESM with no JSX so Node can import it directly.
+
+export const SITE_NAME = "Humanizer & AI Checker";
+export const THEME_COLOR = "#FAF9F6";
+export const OG_IMAGE_PATH = "/og-image.png";
+export const OG_IMAGE_ALT = "Humanizer & AI Checker: free AI checker, AI humanizer and plagiarism checker";
+
+const HOME_FAQ = [
+  {
+    q: "How does the AI checker work?",
+    a: "It reads your text sentence by sentence and looks for patterns that are common in AI-generated writing: very even sentence lengths (low burstiness), stock phrases such as “delve into” or “in today’s fast-paced world”, formal transition openers, repeated sentence starts and low vocabulary variety. Each sentence gets a score and a list of the reasons it was flagged.",
+  },
+  {
+    q: "Can any AI detector prove that text was written by AI?",
+    a: "No. Every AI detector, including this one, estimates likelihood from writing patterns, and human writing can be flagged by mistake, especially formal or formulaic writing. Use the score as a guide for editing, not as proof.",
+  },
+  {
+    q: "What does the AI humanizer change?",
+    a: "Fast Polish replaces overused AI phrases, adds natural contractions for natural and casual tones, and splits long, uniform sentences so the rhythm varies. Your paragraphs and facts are kept. Smart AI mode, when it is enabled, rewrites the text more deeply in the tone you choose.",
+  },
+  {
+    q: "Is it free, and do I need an account?",
+    a: "Yes, it is free and there is no sign-up. You can check or rewrite up to 15,000 characters at a time.",
+  },
+  {
+    q: "Is my text stored?",
+    a: "No. Your text is analysed in memory and is not saved. We only keep anonymous usage counts such as the number of checks and word counts. See the privacy page for details.",
+  },
+];
+
+const PLAGIARISM_FAQ = [
+  {
+    q: "How does the plagiarism checker find matches?",
+    a: "Your essay is split into sentences, and each sentence is compared with the sources you provide. It counts overlapping three-word sequences and in-order word runs, which catches exact copies, near-exact copies with a few words swapped, and partial overlaps. Each match links back to its source.",
+  },
+  {
+    q: "What can I compare my essay against?",
+    a: "You can paste or upload up to three reference texts, such as an article, a textbook passage or another essay, as .txt or .md files. When web search is available, the checker also searches the web for your essay’s most distinctive sentences and compares them with matching pages.",
+  },
+  {
+    q: "Is this a free plagiarism checker for students?",
+    a: "Yes. It is free, needs no account, and works on essays up to 15,000 characters. It is a quick way to check your work before you submit it.",
+  },
+  {
+    q: "Does a high similarity score mean I plagiarised?",
+    a: "Not necessarily. Quotations, cited passages, common phrases and your own earlier work can all match. The report shows exactly which sentences matched which source, so you can add citations or rewrite in your own words where needed.",
+  },
+  {
+    q: "Are my essay and reference texts saved?",
+    a: "No. Essays and reference texts are only held in memory while the check runs. They are never stored or added to a database.",
+  },
+];
+
+export const ROUTES = {
+  "/": {
+    key: "humanize",
+    path: "/",
+    title: "Free AI Checker & AI Humanizer — Detect and Rewrite AI Text",
+    description:
+      "Check text for AI writing patterns sentence by sentence, then humanize it with natural rhythm and tone. Free, no sign-up, and your text is never stored.",
+    h1: "Free AI Checker & AI Humanizer",
+    intro:
+      "Paste a draft to see which sentences read as AI-generated and why, then rewrite it to sound natural without changing your facts.",
+    faq: HOME_FAQ,
+    app: {
+      name: "AI Checker & AI Humanizer",
+      category: "UtilitiesApplication",
+      features: [
+        "Sentence-level AI writing detection",
+        "AI cliché and burstiness analysis",
+        "AI text humanizer with tone and strength controls",
+        "Before and after AI score comparison",
+      ],
+    },
+  },
+  "/plagiarism-checker": {
+    key: "plagiarism",
+    path: "/plagiarism-checker",
+    title: "Free Plagiarism Checker — Compare Essays to Sources & the Web",
+    description:
+      "Free plagiarism and similarity checker for students. Find exact and near-exact matches against your reference texts or the web, with highlighted sentences and source links.",
+    h1: "Free Plagiarism Checker",
+    intro:
+      "Compare your essay with reference texts or the web. Exact, near-exact and partial matches are highlighted sentence by sentence, with links to each source.",
+    faq: PLAGIARISM_FAQ,
+    breadcrumb: "Plagiarism Checker",
+    app: {
+      name: "Plagiarism & Similarity Checker",
+      category: "EducationalApplication",
+      features: [
+        "Exact and near-exact sentence matching",
+        "Compare against up to three reference texts",
+        "Optional web source search with links",
+        "Per-source similarity percentages",
+      ],
+    },
+  },
+  "/privacy": {
+    key: "privacy",
+    path: "/privacy",
+    title: `Privacy Policy | ${SITE_NAME}`,
+    description:
+      "How Humanizer & AI Checker handles your data: text is processed in memory and never stored, and usage statistics are anonymous.",
+    h1: "Privacy Policy",
+    breadcrumb: "Privacy Policy",
+  },
+};
+
+export const NOT_FOUND = {
+  key: "notFound",
+  path: "/404",
+  title: `Page not found | ${SITE_NAME}`,
+  description: "The page you were looking for doesn't exist.",
+  h1: "Page not found",
+  noindex: true,
+};
+
+export function normalizePath(pathname) {
+  if (!pathname) return "/";
+  const clean = pathname.split(/[?#]/)[0].replace(/\/index\.html$/, "/").replace(/\.html$/, "");
+  const trimmed = clean.length > 1 ? clean.replace(/\/+$/, "") : clean;
+  return trimmed || "/";
+}
+
+export function resolveRoute(pathname) {
+  return ROUTES[normalizePath(pathname)] || NOT_FOUND;
+}
+
+export function absoluteUrl(siteUrl, path) {
+  if (!siteUrl) return "";
+  return `${siteUrl}${path === "/" ? "/" : path}`;
+}
+
+// --- Head generation (used at build time) -----------------------------------
+
+function escapeAttr(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function jsonLdScript(data) {
+  // Escape "<" so content can never close the script element.
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  return `<script type="application/ld+json">${json}</script>`;
+}
+
+export function buildStructuredData(route, siteUrl) {
+  const graph = [];
+  const pageUrl = absoluteUrl(siteUrl, route.path);
+  const homeUrl = absoluteUrl(siteUrl, "/");
+
+  if (route.path === "/") {
+    graph.push({
+      "@type": "WebSite",
+      name: SITE_NAME,
+      ...(homeUrl ? { url: homeUrl } : {}),
+      inLanguage: "en",
+    });
+  }
+
+  if (route.app) {
+    graph.push({
+      "@type": "WebApplication",
+      name: route.app.name,
+      ...(pageUrl ? { url: pageUrl } : {}),
+      description: route.description,
+      applicationCategory: route.app.category,
+      operatingSystem: "Any",
+      browserRequirements: "Requires JavaScript",
+      isAccessibleForFree: true,
+      featureList: route.app.features,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    });
+  }
+
+  if (route.faq?.length) {
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: route.faq.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: { "@type": "Answer", text: item.a },
+      })),
+    });
+  }
+
+  if (route.breadcrumb && siteUrl) {
+    graph.push({
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: homeUrl },
+        { "@type": "ListItem", position: 2, name: route.breadcrumb, item: pageUrl },
+      ],
+    });
+  }
+
+  return graph.length ? { "@context": "https://schema.org", "@graph": graph } : null;
+}
+
+export function buildHeadTags(route, siteUrl) {
+  const pageUrl = route.noindex ? "" : absoluteUrl(siteUrl, route.path);
+  const imageUrl = siteUrl ? `${siteUrl}${OG_IMAGE_PATH}` : "";
+  const robots = route.noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1";
+
+  const tags = [
+    `<title>${escapeAttr(route.title)}</title>`,
+    `<meta name="description" content="${escapeAttr(route.description)}" />`,
+    `<meta name="robots" content="${robots}" />`,
+  ];
+  if (pageUrl) tags.push(`<link rel="canonical" href="${escapeAttr(pageUrl)}" />`);
+
+  tags.push(
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="${escapeAttr(SITE_NAME)}" />`,
+    `<meta property="og:title" content="${escapeAttr(route.title)}" />`,
+    `<meta property="og:description" content="${escapeAttr(route.description)}" />`,
+    `<meta property="og:locale" content="en_US" />`
+  );
+  if (pageUrl) tags.push(`<meta property="og:url" content="${escapeAttr(pageUrl)}" />`);
+  if (imageUrl) {
+    tags.push(
+      `<meta property="og:image" content="${escapeAttr(imageUrl)}" />`,
+      `<meta property="og:image:width" content="1200" />`,
+      `<meta property="og:image:height" content="630" />`,
+      `<meta property="og:image:alt" content="${escapeAttr(OG_IMAGE_ALT)}" />`
+    );
+  }
+  tags.push(
+    `<meta name="twitter:card" content="${imageUrl ? "summary_large_image" : "summary"}" />`,
+    `<meta name="twitter:title" content="${escapeAttr(route.title)}" />`,
+    `<meta name="twitter:description" content="${escapeAttr(route.description)}" />`
+  );
+  if (imageUrl) tags.push(`<meta name="twitter:image" content="${escapeAttr(imageUrl)}" />`);
+
+  const structured = route.noindex ? null : buildStructuredData(route, siteUrl);
+  if (structured) tags.push(jsonLdScript(structured));
+
+  return tags.join("\n    ");
+}
+
+// --- Client-side head updates (used on in-app navigation) -------------------
+
+function setMeta(selector, attr, value) {
+  const el = document.head.querySelector(selector);
+  if (el) el.setAttribute(attr, value);
+}
+
+export function applyHead(route, siteUrl) {
+  if (typeof document === "undefined") return;
+  document.title = route.title;
+  setMeta('meta[name="description"]', "content", route.description);
+  setMeta('meta[property="og:title"]', "content", route.title);
+  setMeta('meta[property="og:description"]', "content", route.description);
+  setMeta('meta[name="twitter:title"]', "content", route.title);
+  setMeta('meta[name="twitter:description"]', "content", route.description);
+  setMeta('meta[name="robots"]', "content", route.noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1");
+  const pageUrl = route.noindex ? "" : absoluteUrl(siteUrl, route.path);
+  if (pageUrl) {
+    setMeta('link[rel="canonical"]', "href", pageUrl);
+    setMeta('meta[property="og:url"]', "content", pageUrl);
+  }
+}
