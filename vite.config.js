@@ -2,10 +2,20 @@ import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
-function analyticsHtmlPlugin(env) {
+/** "ca-pub-123…" or "pub-123…" -> "pub-123…"; anything else -> "". Same rule in prerender.mjs. */
+function adsensePublisherId(env) {
+  const raw = (env.VITE_ADSENSE_CLIENT || "").trim();
+  const match = raw.match(/^(?:ca-)?(pub-\d{10,20})$/);
+  return match ? match[1] : "";
+}
+
+// Injects optional third-party scripts (Google AdSense, Cloudflare Web Analytics, Umami) and
+// writes the page's Content-Security-Policy to allow exactly what is configured.
+function thirdPartyScriptsPlugin(env) {
   const cfToken = (env.VITE_CLOUDFLARE_BEACON_TOKEN || "").trim();
   const umamiId = (env.VITE_UMAMI_WEBSITE_ID || "").trim();
   const umamiScriptUrl = (env.VITE_UMAMI_SCRIPT_URL || "").trim();
+  const adsensePub = adsensePublisherId(env);
 
   const validCf = /^[A-Za-z0-9_-]{8,128}$/.test(cfToken);
   const validUmamiId = /^[A-Za-z0-9-]{8,64}$/.test(umamiId);
@@ -13,16 +23,14 @@ function analyticsHtmlPlugin(env) {
   if (validUmamiId && umamiScriptUrl) {
     try {
       const parsed = new URL(umamiScriptUrl);
-      if (parsed.protocol === "https:") {
-        umamiOrigin = parsed.origin;
-      }
+      if (parsed.protocol === "https:") umamiOrigin = parsed.origin;
     } catch {
       umamiOrigin = "";
     }
   }
 
   return {
-    name: "inject-privacy-analytics",
+    name: "inject-third-party-scripts",
     transformIndexHtml(html) {
       const scriptSources = ["'self'", "'unsafe-inline'"];
       const connectSources = ["'self'"];
@@ -47,27 +55,39 @@ function analyticsHtmlPlugin(env) {
         connectSources.push(umamiOrigin);
         tags.push({
           tag: "script",
-          attrs: {
-            defer: true,
-            src: umamiScriptUrl,
-            "data-website-id": umamiId,
-          },
+          attrs: { defer: true, src: umamiScriptUrl, "data-website-id": umamiId },
           injectTo: "body",
         });
       }
 
-      const cspContent = `default-src 'self'; script-src ${scriptSources.join(
-        " "
-      )}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ${connectSources.join(
-        " "
-      )};`;
+      let cspContent =
+        `default-src 'self'; script-src ${scriptSources.join(" ")}; style-src 'self' 'unsafe-inline'; ` +
+        `img-src 'self' data:; connect-src ${connectSources.join(" ")};`;
 
-      const updatedHtml = html.replace(
-        /content="default-src 'self';[^"]*"/,
-        `content="${cspContent}"`
-      );
+      if (adsensePub) {
+        // Site verification + Auto ads. Google chooses ad placements and shows its own consent
+        // message (AdSense > Privacy & messaging) to visitors in the EEA, UK and Switzerland.
+        tags.push(
+          { tag: "meta", attrs: { name: "google-adsense-account", content: `ca-${adsensePub}` }, injectTo: "head" },
+          {
+            tag: "script",
+            attrs: {
+              async: true,
+              src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${adsensePub}`,
+              crossorigin: "anonymous",
+            },
+            injectTo: "head",
+          }
+        );
+        // AdSense loads scripts, frames and images from many Google domains (including
+        // country-specific ones), so the policy it needs is necessarily broad.
+        cspContent =
+          "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; " +
+          "style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; " +
+          "connect-src 'self' https:; frame-src https:;";
+      }
 
-      return { html: updatedHtml, tags };
+      return { html: html.replace(/content="default-src 'self';[^"]*"/, `content="${cspContent}"`), tags };
     },
   };
 }
@@ -75,7 +95,7 @@ function analyticsHtmlPlugin(env) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   return {
-    plugins: [react(), tailwindcss(), analyticsHtmlPlugin(env)],
+    plugins: [react(), tailwindcss(), thirdPartyScriptsPlugin(env)],
     css: {
       postcss: {
         plugins: [],

@@ -68,3 +68,10 @@ export function humanizeText({ text, mode, tone, strength, useMlDetector }) {
     }),
   });
 }
+
+export function sendContactMessage({ name, email, message, website }) {
+  return request("/contact", {
+    method: "POST",
+    body: JSON.stringify({ name, email, message, website }),
+  });
+}

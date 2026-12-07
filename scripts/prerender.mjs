@@ -45,6 +45,7 @@ for (const { route, file } of pages) {
   const html = template
     .replace(/<!--seo-start-->[\s\S]*?<!--seo-end-->/, buildHeadTags(route, siteUrl))
     .replace('<div id="root"></div>', () => `<div id="root">${appHtml}</div>`);
+  await fs.mkdir(path.dirname(path.join(distDir, file)), { recursive: true });
   await fs.writeFile(path.join(distDir, file), html, "utf-8");
   console.log(`[prerender] ${route.path.padEnd(20)} -> dist/${file} (${(html.length / 1024).toFixed(1)} kB)`);
 }
@@ -52,13 +53,14 @@ for (const { route, file } of pages) {
 const robotsLines = ["User-agent: *", "Allow: /", "Disallow: /api/", ""];
 if (siteUrl) {
   const today = new Date().toISOString().slice(0, 10);
-  const priority = { "/": "1.0", "/plagiarism-checker": "0.9", "/privacy": "0.3" };
+  const priority = { "/": "1.0", "/plagiarism-checker": "0.9", "/guides": "0.7" };
+  const legal = new Set(["/privacy", "/terms", "/about", "/contact"]);
   const urls = Object.values(ROUTES)
     .map(
       (route) =>
         `  <url>\n    <loc>${absoluteUrl(siteUrl, route.path)}</loc>\n    <lastmod>${today}</lastmod>\n` +
-        `    <changefreq>${route.path === "/privacy" ? "yearly" : "weekly"}</changefreq>\n` +
-        `    <priority>${priority[route.path] ?? "0.5"}</priority>\n  </url>`
+        `    <changefreq>${legal.has(route.path) ? "yearly" : route.article ? "monthly" : "weekly"}</changefreq>\n` +
+        `    <priority>${priority[route.path] ?? (legal.has(route.path) ? "0.3" : "0.6")}</priority>\n  </url>`
     )
     .join("\n");
   await fs.writeFile(
@@ -71,5 +73,12 @@ if (siteUrl) {
 }
 await fs.writeFile(path.join(distDir, "robots.txt"), robotsLines.join("\n"), "utf-8");
 console.log("[prerender] robots.txt written");
+
+// ads.txt authorises Google to sell ads on this site (same ID rule as vite.config.js).
+const adsensePub = ((env.VITE_ADSENSE_CLIENT || "").trim().match(/^(?:ca-)?(pub-\d{10,20})$/) || [])[1];
+if (adsensePub) {
+  await fs.writeFile(path.join(distDir, "ads.txt"), `google.com, ${adsensePub}, DIRECT, f08c47fec0942fa0\n`, "utf-8");
+  console.log("[prerender] ads.txt written");
+}
 
 await fs.rm(ssrDir, { recursive: true, force: true });

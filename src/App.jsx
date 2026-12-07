@@ -8,6 +8,7 @@ import {
   AlertCircle,
   Sparkles,
   ScanSearch,
+  BookOpen,
 } from "lucide-react";
 import { checkText, getCapabilities, humanizeText, recordVisit } from "./api/client";
 import ScoreGauge from "./components/ScoreGauge";
@@ -22,6 +23,7 @@ import {
   PrivacyPage,
   SiteFooter,
 } from "./components/SeoContent";
+import { AboutPage, ContactPage, GuidePage, GuidesIndexPage, TermsPage } from "./components/InfoPages";
 import { Link, RouterProvider, useRouter } from "./router";
 import { ROUTES, applyHead, resolveRoute } from "./seo/site";
 import { CHIP_BTN, ICON_BTN, PRIMARY_BTN, SECONDARY_BTN, SEG_BTN, revealOnSmallScreens } from "./ui";
@@ -31,7 +33,18 @@ const SITE_URL = (import.meta.env.VITE_SITE_URL || "").trim().replace(/\/+$/, ""
 const TOOLS = [
   { id: "humanize", path: "/", label: "AI Checker & Humanizer", icon: Sparkles },
   { id: "plagiarism", path: "/plagiarism-checker", label: "Plagiarism Checker", icon: ScanSearch },
+  { id: "guides", path: "/guides", label: "Guides", icon: BookOpen },
 ];
+
+// Content pages that don't use the tool state.
+const INFO_PAGES = {
+  privacy: () => <PrivacyPage />,
+  about: () => <AboutPage />,
+  contact: () => <ContactPage />,
+  terms: () => <TermsPage />,
+  guides: (route) => <GuidesIndexPage route={route} />,
+  guide: (route) => <GuidePage path={route.path} />,
+};
 
 const MAX_CHARS = 15000;
 
@@ -220,7 +233,7 @@ function AppShell() {
         <nav className="mx-auto flex max-w-7xl gap-5 overflow-x-auto px-4 sm:px-6" aria-label="Tools">
           {TOOLS.map((t) => {
             const Icon = t.icon;
-            const active = tool === t.id;
+            const active = tool === t.id || (t.id === "guides" && tool === "guide");
             return (
               <Link
                 key={t.id}
@@ -241,10 +254,8 @@ function AppShell() {
         </nav>
       </header>
 
-      {tool === "privacy" ? (
-        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-          <PrivacyPage />
-        </main>
+      {INFO_PAGES[tool] ? (
+        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{INFO_PAGES[tool](route)}</main>
       ) : tool === "notFound" ? (
         <main className="mx-auto max-w-7xl px-4 sm:px-6">
           <NotFoundPage />

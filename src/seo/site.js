@@ -2,6 +2,8 @@
 // navigation) and by scripts/prerender.mjs (static HTML generation at build time).
 // Plain ESM with no JSX so Node can import it directly.
 
+import { GUIDES } from "../content/guides.js";
+
 export const SITE_NAME = "Humanizer & AI Checker";
 export const THEME_COLOR = "#FAF9F6";
 export const OG_IMAGE_PATH = "/og-image.png";
@@ -19,6 +21,10 @@ const HOME_FAQ = [
   {
     q: "What does the AI humanizer change?",
     a: "Fast Polish replaces overused AI phrases, adds natural contractions for natural and casual tones, and splits long, uniform sentences so the rhythm varies. Your paragraphs and facts are kept. Smart AI mode, when it is enabled, rewrites the text more deeply in the tone you choose.",
+  },
+  {
+    q: "Can I use the humanizer for school or work?",
+    a: "Use it to improve your own writing, and follow the rules of your school, employer or publisher. Many allow AI help with grammar or style but require you to disclose it. Rewriting text to hide AI use where disclosure is required is dishonest, so don’t use this or any other tool for that.",
   },
   {
     q: "Is it free, and do I need an account?",
@@ -106,6 +112,56 @@ export const ROUTES = {
     h1: "Privacy Policy",
     breadcrumb: "Privacy Policy",
   },
+  "/about": {
+    key: "about",
+    path: "/about",
+    title: `About Us | ${SITE_NAME}`,
+    description:
+      "Who runs Humanizer & AI Checker, what the free AI checker, humanizer and plagiarism checker are for, and the principles behind them.",
+    h1: "About Humanizer & AI Checker",
+    breadcrumb: "About",
+  },
+  "/contact": {
+    key: "contact",
+    path: "/contact",
+    title: `Contact Us | ${SITE_NAME}`,
+    description: "Send a question, bug report or feedback about Humanizer & AI Checker.",
+    h1: "Contact us",
+    breadcrumb: "Contact",
+  },
+  "/terms": {
+    key: "terms",
+    path: "/terms",
+    title: `Terms of Use | ${SITE_NAME}`,
+    description: "The terms for using the free AI checker, AI humanizer and plagiarism checker.",
+    h1: "Terms of Use",
+    breadcrumb: "Terms of Use",
+  },
+  "/guides": {
+    key: "guides",
+    path: "/guides",
+    title: `Writing Guides: AI Detection, Plagiarism & Citations | ${SITE_NAME}`,
+    description:
+      "Free guides on how AI detectors work, paraphrasing without plagiarism, and citing sources in APA, MLA and Chicago.",
+    h1: "Writing guides",
+    intro: "Practical guides to writing honestly and well with sources and AI tools.",
+    breadcrumb: "Guides",
+  },
+  ...Object.fromEntries(
+    GUIDES.map((guide) => [
+      guide.path,
+      {
+        key: "guide",
+        path: guide.path,
+        title: guide.title,
+        description: guide.description,
+        h1: guide.title,
+        breadcrumb: guide.navTitle,
+        parent: { name: "Guides", path: "/guides" },
+        article: { published: guide.published, modified: guide.modified || guide.published },
+      },
+    ])
+  ),
 };
 
 export const NOT_FOUND = {
@@ -189,13 +245,28 @@ export function buildStructuredData(route, siteUrl) {
     });
   }
 
+  if (route.article) {
+    graph.push({
+      "@type": "Article",
+      headline: route.title,
+      description: route.description,
+      ...(pageUrl ? { url: pageUrl, mainEntityOfPage: pageUrl } : {}),
+      datePublished: route.article.published,
+      dateModified: route.article.modified,
+      inLanguage: "en",
+      author: { "@type": "Organization", name: SITE_NAME, ...(homeUrl ? { url: homeUrl } : {}) },
+      publisher: { "@type": "Organization", name: SITE_NAME, ...(homeUrl ? { url: homeUrl } : {}) },
+      ...(siteUrl ? { image: `${siteUrl}${OG_IMAGE_PATH}` } : {}),
+    });
+  }
+
   if (route.breadcrumb && siteUrl) {
+    const trail = [{ name: "Home", item: homeUrl }];
+    if (route.parent) trail.push({ name: route.parent.name, item: absoluteUrl(siteUrl, route.parent.path) });
+    trail.push({ name: route.breadcrumb, item: pageUrl });
     graph.push({
       "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: homeUrl },
-        { "@type": "ListItem", position: 2, name: route.breadcrumb, item: pageUrl },
-      ],
+      itemListElement: trail.map((entry, i) => ({ "@type": "ListItem", position: i + 1, ...entry })),
     });
   }
 
@@ -215,7 +286,7 @@ export function buildHeadTags(route, siteUrl) {
   if (pageUrl) tags.push(`<link rel="canonical" href="${escapeAttr(pageUrl)}" />`);
 
   tags.push(
-    `<meta property="og:type" content="website" />`,
+    `<meta property="og:type" content="${route.article ? "article" : "website"}" />`,
     `<meta property="og:site_name" content="${escapeAttr(SITE_NAME)}" />`,
     `<meta property="og:title" content="${escapeAttr(route.title)}" />`,
     `<meta property="og:description" content="${escapeAttr(route.description)}" />`,

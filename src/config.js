@@ -1,0 +1,12 @@
+// Site-owner settings, read from frontend/.env at build time (see .env.example).
+// Only imported by bundled code (components), never by the Node prerender script directly.
+
+const env = import.meta.env;
+
+export const SITE_OWNER = (env.VITE_SITE_OWNER || "").trim() || "Radixyn";
+
+const email = (env.VITE_CONTACT_EMAIL || "").trim();
+export const CONTACT_EMAIL = /^[^@\s<>"]+@[^@\s<>"]+\.[A-Za-z]{2,}$/.test(email) ? email : "";
+
+// Google AdSense publisher ID, e.g. ca-pub-1234567890123456. Empty = no ads, no ad cookies.
+export const ADSENSE_ENABLED = /^(ca-)?pub-\d{10,20}$/.test((env.VITE_ADSENSE_CLIENT || "").trim());

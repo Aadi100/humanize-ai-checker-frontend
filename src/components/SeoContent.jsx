@@ -1,6 +1,8 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "../router";
 import { ROUTES, SITE_NAME } from "../seo/site";
+import { ADSENSE_ENABLED, SITE_OWNER } from "../config";
+import { GuideList, LAST_UPDATED } from "./InfoPages";
 
 function Section({ id, title, children }) {
   return (
@@ -156,6 +158,8 @@ export function HomeContent() {
         <Faq items={ROUTES["/"].faq} />
       </Section>
 
+      <GuideList heading="Guides for writing with AI and sources" />
+
       <CrossLink
         to="/plagiarism-checker"
         title="Check your essay for plagiarism too"
@@ -223,6 +227,8 @@ export function PlagiarismContent() {
         <Faq items={ROUTES["/plagiarism-checker"].faq} />
       </Section>
 
+      <GuideList heading="Guides on sources and citations" />
+
       <CrossLink
         to="/"
         title="Check whether your writing reads as AI-generated"
@@ -232,42 +238,116 @@ export function PlagiarismContent() {
   );
 }
 
+function PolicySection({ title, children }) {
+  return (
+    <section className="space-y-2">
+      <h2 className="font-editorial text-lg font-semibold text-zinc-900">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+const POLICY_LINK = "font-medium text-zinc-900 underline decoration-stone-300 underline-offset-2 hover:decoration-zinc-900";
+
 export function PrivacyPage() {
   return (
     <article className="max-w-3xl space-y-6 py-2 text-sm leading-relaxed text-zinc-700">
-      <PageIntro route={ROUTES["/privacy"]} />
-      <section className="space-y-2">
-        <h2 className="font-editorial text-lg font-semibold text-zinc-900">Your text</h2>
+      <div>
+        <PageIntro route={ROUTES["/privacy"]} />
+        <p className="mt-1.5 text-sm text-zinc-500">Last updated: {LAST_UPDATED}</p>
+      </div>
+      <p>
+        This policy explains what information {SITE_NAME}, run by {SITE_OWNER}, collects when you use the site and
+        how it is used.
+      </p>
+
+      <PolicySection title="Your text">
         <p>
           Text you check, rewrite or compare for plagiarism, including reference texts, is processed in memory to give
           you a result and is then discarded. It is never written to a database or log.
         </p>
-      </section>
-      <section className="space-y-2">
-        <h2 className="font-editorial text-lg font-semibold text-zinc-900">Third-party processing</h2>
+      </PolicySection>
+
+      <PolicySection title="Third-party processing of your text">
         <p>
           Your text only leaves our server when you choose a feature that needs it. <strong>Smart AI</strong> sends the
-          text to our AI rewriting provider to produce the rewrite. <strong>Web search</strong> in the plagiarism
-          checker sends short phrases from your essay to a search provider to find matching pages. Fast Polish, the AI
-          checker and reference-text comparison run entirely on our server.
+          text to our AI rewriting provider (DeepSeek) to produce the rewrite. <strong>Web search</strong> in the
+          plagiarism checker sends short phrases from your essay to our search provider (Tavily) to find matching
+          pages. Fast Polish, the AI checker and reference-text comparison run entirely on our server.
         </p>
-      </section>
-      <section className="space-y-2">
-        <h2 className="font-editorial text-lg font-semibold text-zinc-900">Anonymous usage statistics</h2>
+      </PolicySection>
+
+      <PolicySection title="Anonymous usage statistics">
         <p>
           We count visits and tool uses to understand traffic. Each record contains the event type, the time, the word
           count, scores and the options used. It never contains your text. To count unique visitors, your IP address is
           turned into a salted hash that changes every day, and the raw IP address is never stored. IP addresses are
           held in memory for about a minute for rate limiting.
         </p>
-      </section>
-      <section className="space-y-2">
-        <h2 className="font-editorial text-lg font-semibold text-zinc-900">Cookies</h2>
+      </PolicySection>
+
+      <PolicySection title="Contact form">
         <p>
-          The site does not set tracking cookies. If privacy-friendly analytics such as Cloudflare Web Analytics or
-          Umami are enabled, they work without cookies.
+          If you use the <Link to="/contact" className={POLICY_LINK}>contact form</Link>, we store your message and,
+          if you give them, your name and email address, so we can read and reply to it. We don’t store your IP
+          address with the message, and messages are deleted automatically after 12 months.
         </p>
-      </section>
+      </PolicySection>
+
+      {ADSENSE_ENABLED ? (
+        <PolicySection title="Advertising and cookies">
+          <p>
+            This site shows ads provided by Google AdSense. Third-party vendors, including Google, use cookies to serve
+            ads based on your previous visits to this website and other websites. Google’s use of advertising cookies
+            enables it and its partners to serve ads to you based on your visits to this site and/or other sites on
+            the internet.
+          </p>
+          <p>
+            You can opt out of personalised advertising in Google’s{" "}
+            <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className={POLICY_LINK}>
+              Ads Settings
+            </a>
+            , and opt out of some other vendors’ use of cookies for personalised advertising at{" "}
+            <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" className={POLICY_LINK}>
+              aboutads.info
+            </a>
+            . Learn more in{" "}
+            <a
+              href="https://policies.google.com/technologies/partner-sites"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={POLICY_LINK}
+            >
+              how Google uses information from sites that use its services
+            </a>
+            .
+          </p>
+          <p>
+            Visitors in the European Economic Area, the UK and Switzerland are asked for consent before advertising
+            cookies are used, through Google’s consent message, and can change their choice at any time. Apart from
+            advertising, the site itself sets no tracking cookies.
+          </p>
+        </PolicySection>
+      ) : (
+        <PolicySection title="Cookies">
+          <p>
+            The site does not set tracking cookies and does not show ads. If privacy-friendly analytics such as
+            Cloudflare Web Analytics or Umami are enabled, they work without cookies.
+          </p>
+        </PolicySection>
+      )}
+
+      <PolicySection title="Children">
+        <p>The site is not directed at children under 13, and we don’t knowingly collect their personal information.</p>
+      </PolicySection>
+
+      <PolicySection title="Your choices and contact">
+        <p>
+          You can ask us to delete a contact-form message you sent, or ask any question about this policy, through the{" "}
+          <Link to="/contact" className={POLICY_LINK}>contact page</Link>. We may update this policy; the date above
+          shows the latest version.
+        </p>
+      </PolicySection>
     </article>
   );
 }
@@ -301,10 +381,14 @@ export function SiteFooter() {
           <span className="font-medium text-zinc-700">{SITE_NAME}</span>: a free AI checker, AI humanizer and
           plagiarism checker. Your text is never stored.
         </p>
-        <nav aria-label="Footer" className="-mx-2 flex flex-wrap sm:mx-0 sm:gap-4">
+        <nav aria-label="Footer" className="-mx-2 flex flex-wrap sm:mx-0 sm:gap-x-4 sm:gap-y-1">
           {[
             ["/", "AI Checker"],
             ["/plagiarism-checker", "Plagiarism Checker"],
+            ["/guides", "Guides"],
+            ["/about", "About"],
+            ["/contact", "Contact"],
+            ["/terms", "Terms"],
             ["/privacy", "Privacy"],
           ].map(([to, label]) => (
             <Link
