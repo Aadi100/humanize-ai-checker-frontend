@@ -98,7 +98,7 @@ export function HomeContent() {
             },
             {
               title: "See the AI signal",
-              body: "Each sentence is marked low, mixed or high, with the reasons it was flagged: stock phrases, even rhythm or repeated openings.",
+              body: "A neural detection model reads the whole text and gives an overall AI score, then scores short passages so you can see which parts read as AI-written.",
             },
             {
               title: "Humanize and re-check",
@@ -112,20 +112,20 @@ export function HomeContent() {
         <FeatureList
           items={[
             {
-              title: "Burstiness",
-              body: "Human writing mixes short and long sentences. Very even sentence lengths are a common sign of AI-generated text.",
+              title: "A trained detection model",
+              body: "Scores come from an open-source DeBERTa-v3 model trained on the RAID benchmark, a large set of human and machine-written texts from many AI models and domains. It runs on our own server.",
             },
             {
-              title: "AI clichés",
-              body: "Phrases that language models overuse, such as “delve into”, “a testament to” and “plays a crucial role”.",
+              title: "Overall AI score",
+              body: "The probability, from 0 to 100%, that the text was written by AI. Long texts are scored in sections and combined, weighted by length.",
             },
             {
-              title: "Lexical variety",
-              body: "How varied your vocabulary is, adjusted for length so short and long texts can be compared fairly.",
+              title: "Passage highlights",
+              body: "Sentences are grouped into passages of about 45 words or more and each passage is scored, so a mix of your own writing and AI text shows up.",
             },
             {
-              title: "Sentence openings",
-              body: "Formal transitions such as “Furthermore,” and “Moreover,”, and sentences that start the same way repeatedly.",
+              title: "Writing statistics",
+              body: "Sentence-length variation (burstiness), average sentence length and vocabulary variety are shown for context. They don’t change the score.",
             },
           ]}
         />
@@ -135,20 +135,20 @@ export function HomeContent() {
         <FeatureList
           items={[
             {
-              title: "Fast Polish",
-              body: "Instant and offline. It swaps overused phrases for plain words, adds natural contractions and breaks up long, uniform sentences. Your paragraphs stay intact.",
+              title: "A full rewrite by a language model",
+              body: "The humanizer uses DeepSeek to rewrite your text in your own words, keeping every fact, name, number and citation, and your paragraph breaks.",
             },
             {
               title: "Tone and strength",
-              body: "Choose a natural, casual, professional or academic tone, and a light, medium or strong rewrite. Academic and professional tones never add casual contractions.",
+              body: "Choose a natural, casual, professional or academic tone, and a light, medium or strong rewrite. Light keeps most of your wording; strong restructures freely.",
             },
             {
-              title: "Smart AI and Offline AI",
-              body: "Deeper rewrites that preserve every fact, available when the server has them enabled.",
+              title: "Same language, same meaning",
+              body: "The rewrite stays in the language you wrote in and doesn’t add new claims or examples.",
             },
             {
               title: "Before and after scores",
-              body: "Every rewrite is checked again, so you can see how much the AI signal dropped.",
+              body: "Every rewrite is scored again by the same detection model, so you can see how much the AI signal changed.",
             },
           ]}
         />
@@ -270,10 +270,11 @@ export function PrivacyPage() {
 
       <PolicySection title="Third-party processing of your text">
         <p>
-          Your text only leaves our server when you choose a feature that needs it. <strong>Smart AI</strong> sends the
-          text to our AI rewriting provider (DeepSeek) to produce the rewrite. <strong>Web search</strong> in the
-          plagiarism checker sends short phrases from your essay to our search provider (Tavily) to find matching
-          pages. Fast Polish, the AI checker and reference-text comparison run entirely on our server.
+          Your text only leaves our server when you choose a feature that needs it. The <strong>humanizer</strong>{" "}
+          sends the text to our AI rewriting provider (DeepSeek) to produce the rewrite. <strong>Web search</strong>{" "}
+          in the plagiarism checker sends short phrases from your essay to our search provider (Tavily) to find
+          matching pages. The AI checker’s detection model and reference-text comparison run entirely on our own
+          server.
         </p>
       </PolicySection>
 

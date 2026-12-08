@@ -58,7 +58,7 @@ export const GUIDES = [
       {
         ol: [
           "Check your own drafts, not other people’s work behind their backs.",
-          "Look at which sentences were flagged and why. Repetitive openings, stock phrases and very even sentences usually make writing weaker anyway, so fixing them improves the text for human readers too.",
+          "Look at which passages were flagged and reread them. Repetitive openings, stock phrases and very even sentences usually make writing weaker anyway, so fixing them improves the text for human readers too.",
           "Follow your school’s, employer’s or publisher’s policy on AI tools. Many allow AI for brainstorming or grammar but require you to say so.",
           "Keep evidence of your process: outlines, notes, earlier drafts and document version history.",
           "If you used AI in a way your policy allows, disclose it. Rewriting text so that it hides AI use where disclosure is required is dishonest, whatever tool you use.",
@@ -75,7 +75,7 @@ export const GUIDES = [
       },
       { h2: "How the checker on this site works" },
       {
-        p: "Our AI checker scores each sentence using the signals above: burstiness, stock AI phrases, formal transitions, repeated sentence openings and vocabulary variety. It shows the reason for every flag, so you can decide for yourself whether a sentence needs work. An optional neural Deep Scan adds a trained classifier when the server supports it. Like every detector, it estimates; it doesn’t prove.",
+        p: "Our AI checker doesn’t use a hand-made list of phrases. It runs an open-source neural classifier, desklib/ai-text-detector (DeBERTa-v3-large, trained on the RAID benchmark of human and machine-written text across many AI models and domains), on our own server. Long texts are scored in sections, and passages of a few sentences are scored separately so you can see which parts look generated. It is trained on English and is most reliable on 100 words or more. Like every detector, it estimates; it doesn’t prove.",
       },
     ],
   },

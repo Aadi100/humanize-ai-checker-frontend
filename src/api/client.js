@@ -38,10 +38,10 @@ export function recordVisit() {
   return request("/visit", { method: "POST" });
 }
 
-export function checkText({ text, useMlDetector }) {
+export function checkText({ text }) {
   return request("/check", {
     method: "POST",
-    body: JSON.stringify({ text, use_ml_detector: useMlDetector }),
+    body: JSON.stringify({ text }),
   });
 }
 
@@ -56,16 +56,10 @@ export function checkPlagiarism({ text, references, searchWeb }) {
   });
 }
 
-export function humanizeText({ text, mode, tone, strength, useMlDetector }) {
+export function humanizeText({ text, tone, strength }) {
   return request("/humanize", {
     method: "POST",
-    body: JSON.stringify({
-      text,
-      mode,
-      tone,
-      strength,
-      use_ml_detector: useMlDetector,
-    }),
+    body: JSON.stringify({ text, tone, strength }),
   });
 }
 

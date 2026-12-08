@@ -50,11 +50,13 @@ const MAX_CHARS = 15000;
 
 const SAMPLE_AI_TEXT = `In today's fast-paced world, artificial intelligence plays a crucial role in modern software engineering. Furthermore, organizations must delve into comprehensive strategies to leverage nuanced automation effectively. Moreover, this multifaceted transformation is a testament to technological progress that underscores continuous innovation. In conclusion, adopting these seamless workflows is paramount for long-term success.`;
 
-const MODES = [
-  { id: "fast", label: "Fast Polish" },
-  { id: "cloud", label: "Smart AI" },
-  { id: "local", label: "Offline AI" },
-];
+const DETECTOR_STATUS = {
+  ready: { dot: "bg-emerald-500", text: "Detection model ready" },
+  loading: { dot: "bg-amber-400 animate-pulse", text: "Detection model starting up…" },
+  error: { dot: "bg-rose-500", text: "Detection model unavailable" },
+  not_installed: { dot: "bg-zinc-400", text: "Detection model not installed" },
+};
+const CAPABILITY_POLL_MS = 10000;
 
 const TONES = [
   { id: "natural", label: "Natural" },
@@ -87,15 +89,13 @@ function AppShell() {
   }, [route]);
 
   const [text, setText] = useState("");
-  const [mode, setMode] = useState("fast");
   const [tone, setTone] = useState("natural");
   const [strength, setStrength] = useState("medium");
-  const [useMlDetector, setUseMlDetector] = useState(false);
 
+  // Optimistic until /api/capabilities answers, so nothing is disabled on first paint.
   const [capabilities, setCapabilities] = useState({
-    fast: true,
-    cloud: true,
-    local: true,
+    detector: "ready",
+    humanizer: true,
     web_search: false,
   });
   const [checkResult, setCheckResult] = useState(null);
@@ -107,16 +107,22 @@ function AppShell() {
   const resultsRef = useRef(null);
 
   useEffect(() => {
-    getCapabilities()
-      .then((caps) => {
-        setCapabilities(caps);
-        if (!caps.local) {
-          setUseMlDetector(false);
-        }
-      })
-      .catch(() => {
-        // Non-blocking on initial boot
-      });
+    // The detection model loads in the background after a server restart; keep asking until
+    // it is ready so the status pill and buttons update on their own.
+    let timer;
+    let cancelled = false;
+    const refresh = () => {
+      getCapabilities()
+        .then((caps) => {
+          if (cancelled) return;
+          setCapabilities(caps);
+          if (caps.detector === "loading") timer = setTimeout(refresh, CAPABILITY_POLL_MS);
+        })
+        .catch(() => {
+          // Non-blocking on initial boot
+        });
+    };
+    refresh();
 
     try {
       if (!sessionStorage.getItem("visit_recorded")) {
@@ -126,6 +132,10 @@ function AppShell() {
     } catch {
       recordVisit().catch(() => {});
     }
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, []);
 
   const wordCount = useMemo(() => {
@@ -141,7 +151,7 @@ function AppShell() {
     setError("");
     setLoadingAction("check");
     try {
-      const res = await checkText({ text, useMlDetector });
+      const res = await checkText({ text });
       setCheckResult(res);
       setInputTab("highlights");
       revealOnSmallScreens(resultsRef);
@@ -160,13 +170,7 @@ function AppShell() {
     setError("");
     setLoadingAction("humanize");
     try {
-      const res = await humanizeText({
-        text,
-        mode,
-        tone,
-        strength,
-        useMlDetector,
-      });
+      const res = await humanizeText({ text, tone, strength });
       setHumanizeResult(res);
       setCheckResult(res.before_check);
       revealOnSmallScreens(resultsRef);
@@ -195,6 +199,9 @@ function AppShell() {
     setHumanizeResult(null);
     setInputTab("edit");
   }
+
+  const detectorStatus = DETECTOR_STATUS[capabilities.detector] || DETECTOR_STATUS.ready;
+  const detectorReady = capabilities.detector === "ready";
 
   const activeCheck = humanizeResult ? humanizeResult.before_check : checkResult;
   const scoreDelta = humanizeResult
@@ -276,27 +283,6 @@ function AppShell() {
           aria-label="Rewrite settings"
           className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3"
         >
-          <div className="col-span-2 grid grid-cols-3 rounded-md border border-stone-200 bg-stone-100 p-0.5 sm:inline-flex">
-            {MODES.map((m) => {
-              const enabled = capabilities[m.id] !== false;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  disabled={!enabled}
-                  aria-pressed={mode === m.id}
-                  title={enabled ? m.label : `${m.label} is not enabled on this server`}
-                  onClick={() => setMode(m.id)}
-                  className={`min-h-10 rounded px-2.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-0 sm:py-1 sm:text-xs ${
-                    mode === m.id ? "bg-white text-zinc-900 shadow-2xs" : "text-zinc-600 hover:text-zinc-900"
-                  }`}
-                >
-                  {m.label}
-                </button>
-              );
-            })}
-          </div>
-
           <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-1.5">
             <label htmlFor="tone-select" className="text-xs text-zinc-500">
               Tone
@@ -333,26 +319,14 @@ function AppShell() {
             </select>
           </div>
 
-          <label
-            title={
-              capabilities.local
-                ? "Include optional neural detector in AI check"
-                : "Deep Scan requires optional server ML packages (requirements-ml.txt)"
-            }
-            className={`col-span-2 flex min-h-10 items-center gap-2 rounded-md border border-stone-200 bg-white px-3 text-sm sm:min-h-0 sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs ${
-              capabilities.local ? "cursor-pointer text-zinc-700" : "cursor-not-allowed text-zinc-400 opacity-60"
-            }`}
+          <p
+            role="status"
+            className="col-span-2 flex min-h-10 items-center gap-2 text-xs text-zinc-500 sm:ml-auto sm:min-h-0"
           >
-            <input
-              type="checkbox"
-              disabled={!capabilities.local}
-              checked={useMlDetector}
-              onChange={(e) => setUseMlDetector(e.target.checked)}
-              className="h-4 w-4 rounded border-stone-300 accent-zinc-900 disabled:cursor-not-allowed sm:h-3.5 sm:w-3.5"
-            />
-            <span>Deep Scan</span>
-            {!capabilities.local && <span className="text-xs text-zinc-400 sm:hidden">(not enabled)</span>}
-          </label>
+            <span className={`h-2 w-2 shrink-0 rounded-full ${detectorStatus.dot}`} aria-hidden="true" />
+            {detectorStatus.text}
+            {!capabilities.humanizer && <span className="text-zinc-400">· Humanizer not enabled</span>}
+          </p>
         </div>
 
         {error && (
@@ -462,7 +436,8 @@ function AppShell() {
               <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
                 <button
                   type="button"
-                  disabled={loadingAction !== null}
+                  disabled={loadingAction !== null || !detectorReady}
+                  title={detectorReady ? undefined : detectorStatus.text}
                   onClick={handleCheck}
                   className={SECONDARY_BTN}
                 >
@@ -470,7 +445,14 @@ function AppShell() {
                 </button>
                 <button
                   type="button"
-                  disabled={loadingAction !== null}
+                  disabled={loadingAction !== null || !detectorReady || !capabilities.humanizer}
+                  title={
+                    !capabilities.humanizer
+                      ? "The humanizer isn't enabled on this server yet"
+                      : detectorReady
+                        ? undefined
+                        : detectorStatus.text
+                  }
                   onClick={handleHumanize}
                   className={PRIMARY_BTN}
                 >
@@ -543,7 +525,7 @@ function AppShell() {
                     <strong className="font-medium text-zinc-700">Check AI</strong>{" "}
                     or{" "}
                     <strong className="font-medium text-zinc-700">Humanize</strong>{" "}
-                    to inspect sentence patterns and readability.
+                    to score it with our AI-detection model, sentence by sentence.
                   </p>
                 </div>
               )}

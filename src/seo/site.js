@@ -12,15 +12,15 @@ export const OG_IMAGE_ALT = "Humanizer & AI Checker: free AI checker, AI humaniz
 const HOME_FAQ = [
   {
     q: "How does the AI checker work?",
-    a: "It reads your text sentence by sentence and looks for patterns that are common in AI-generated writing: very even sentence lengths (low burstiness), stock phrases such as “delve into” or “in today’s fast-paced world”, formal transition openers, repeated sentence starts and low vocabulary variety. Each sentence gets a score and a list of the reasons it was flagged.",
+    a: "Your text is scored by a neural detection model running on our server: an open-source DeBERTa-v3 classifier (desklib/ai-text-detector) trained on the RAID benchmark of human and AI-written text. It gives the probability that the whole text is AI-written, and scores passages of a few sentences each so you can see which parts look generated. It works best on English texts of 100 words or more.",
   },
   {
     q: "Can any AI detector prove that text was written by AI?",
-    a: "No. Every AI detector, including this one, estimates likelihood from writing patterns, and human writing can be flagged by mistake, especially formal or formulaic writing. Use the score as a guide for editing, not as proof.",
+    a: "No. Every AI detector, including this one, estimates likelihood, and human writing can be flagged by mistake, especially formal or formulaic writing. Use the score as a guide for editing, not as proof.",
   },
   {
     q: "What does the AI humanizer change?",
-    a: "Fast Polish replaces overused AI phrases, adds natural contractions for natural and casual tones, and splits long, uniform sentences so the rhythm varies. Your paragraphs and facts are kept. Smart AI mode, when it is enabled, rewrites the text more deeply in the tone you choose.",
+    a: "It sends your text to the DeepSeek language model with instructions to rewrite it in the tone and strength you choose, keeping every fact, name, number and citation, the same language and your paragraph breaks. The result is then scored again by the detection model so you can compare before and after.",
   },
   {
     q: "Can I use the humanizer for school or work?",
@@ -65,7 +65,7 @@ export const ROUTES = {
     path: "/",
     title: "Free AI Checker & AI Humanizer — Detect and Rewrite AI Text",
     description:
-      "Check text for AI writing patterns sentence by sentence, then humanize it with natural rhythm and tone. Free, no sign-up, and your text is never stored.",
+      "Check text for AI writing with a trained detection model, see which passages look AI-written, then humanize it in your chosen tone. Free, no sign-up, and your text is never stored.",
     h1: "Free AI Checker & AI Humanizer",
     intro:
       "Paste a draft to see which sentences read as AI-generated and why, then rewrite it to sound natural without changing your facts.",
@@ -74,8 +74,8 @@ export const ROUTES = {
       name: "AI Checker & AI Humanizer",
       category: "UtilitiesApplication",
       features: [
-        "Sentence-level AI writing detection",
-        "AI cliché and burstiness analysis",
+        "AI writing detection with a trained DeBERTa-v3 model",
+        "Passage-level highlighting of AI-written sections",
         "AI text humanizer with tone and strength controls",
         "Before and after AI score comparison",
       ],

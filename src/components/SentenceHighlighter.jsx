@@ -12,6 +12,12 @@ const PILL_STYLES = {
   low: "bg-emerald-50 text-emerald-800 border-emerald-200",
 };
 
+const LABEL_NOTES = {
+  high: "The detection model rates the passage around this sentence as likely AI-written.",
+  medium: "Mixed signal: this passage could be edited AI text or very formulaic human writing.",
+  low: "The detection model rates the passage around this sentence as likely human-written.",
+};
+
 export default function SentenceHighlighter({ sentences }) {
   const [selectedIdx, setSelectedIdx] = useState(0);
 
@@ -27,7 +33,7 @@ export default function SentenceHighlighter({ sentences }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500">
-        <span>Click any marked sentence to inspect its flags.</span>
+        <span>Click any sentence to see its score.</span>
         <div className="flex items-center gap-3">
           <span className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-rose-500" /> High AI
@@ -47,9 +53,7 @@ export default function SentenceHighlighter({ sentences }) {
             key={idx}
             type="button"
             onClick={() => setSelectedIdx(idx)}
-            title={`AI Score: ${item.ai_score}%${
-              item.reasons.length ? ` — ${item.reasons.join("; ")}` : ""
-            }`}
+            title={`AI signal: ${item.ai_score}%`}
             className={`mr-1.5 inline cursor-pointer rounded-xs px-1 py-0.5 text-left transition-colors ${
               MARKUP_STYLES[item.label] || MARKUP_STYLES.low
             } ${safeIdx === idx ? "ring-1 ring-zinc-900" : ""}`}
@@ -63,7 +67,7 @@ export default function SentenceHighlighter({ sentences }) {
         <div className="rounded-lg border border-stone-200 bg-stone-50/70 p-3 text-xs">
           <div className="flex items-center justify-between gap-2">
             <span className="font-semibold text-zinc-800">
-              Sentence #{safeIdx + 1} Note
+              Sentence #{safeIdx + 1}
             </span>
             <span
               className={`rounded border px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums ${
@@ -73,17 +77,10 @@ export default function SentenceHighlighter({ sentences }) {
               {activeSentence.ai_score}% AI signal
             </span>
           </div>
-          {activeSentence.reasons.length > 0 ? (
-            <ul className="mt-2 list-disc space-y-1 pl-4 text-zinc-600">
-              {activeSentence.reasons.map((reason, rIdx) => (
-                <li key={rIdx}>{reason}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-1.5 text-emerald-700">
-              Natural phrasing and varied rhythm detected.
-            </p>
-          )}
+          <p className="mt-1.5 text-zinc-600">
+            {LABEL_NOTES[activeSentence.label] || LABEL_NOTES.low} Sentences are scored together with
+            their neighbours, because one sentence on its own is too short for the model to judge.
+          </p>
         </div>
       )}
     </div>

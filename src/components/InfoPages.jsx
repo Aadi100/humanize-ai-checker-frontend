@@ -12,7 +12,7 @@ const H1 = "font-editorial text-2xl font-semibold tracking-tight text-zinc-900 s
 const H2 = "font-editorial text-lg font-semibold text-zinc-900 sm:text-xl";
 const LINK = "font-medium text-zinc-900 underline decoration-stone-300 underline-offset-2 hover:decoration-zinc-900";
 
-export const LAST_UPDATED = "7 December 2026";
+export const LAST_UPDATED = "8 December 2026";
 
 function Breadcrumbs({ trail }) {
   return (
@@ -59,8 +59,8 @@ export function AboutPage() {
       <Section title="What the tools do">
         <ul className="list-disc space-y-1.5 pl-5">
           <li>
-            The <Link to="/" className={LINK}>AI checker</Link> scores each sentence for patterns common in
-            AI-generated text and explains every flag.
+            The <Link to="/" className={LINK}>AI checker</Link> scores your text with a trained AI-detection
+            model and highlights the passages that read as AI-written.
           </li>
           <li>
             The <Link to="/" className={LINK}>humanizer</Link> rewrites stiff, repetitive text so it reads more
