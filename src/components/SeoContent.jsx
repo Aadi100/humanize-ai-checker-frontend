@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "../router";
 import { ROUTES, SITE_NAME } from "../seo/site";
 import { ADSENSE_ENABLED, ADSTERRA_ENABLED, SITE_OWNER } from "../config";
+import AdsterraBanner from "./AdsterraBanner";
 import AdsterraNativeBanner from "./AdsterraNativeBanner";
 import { GuideList, LAST_UPDATED } from "./InfoPages";
 
@@ -132,6 +133,8 @@ export function HomeContent() {
         />
       </Section>
 
+      <AdsterraBanner />
+
       <Section id="ai-humanizer" title="Rewrite AI text so it sounds natural">
         <FeatureList
           items={[
@@ -225,6 +228,8 @@ export function PlagiarismContent() {
           <li>Run a check before you submit, and fix any exact or near-exact matches that aren&rsquo;t cited.</li>
         </ul>
       </Section>
+
+      <AdsterraBanner />
 
       <Section id="faq" title="Frequently asked questions">
         <Faq items={ROUTES["/plagiarism-checker"].faq} />

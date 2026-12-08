@@ -11,15 +11,21 @@ export const CONTACT_EMAIL = /^[^@\s<>"]+@[^@\s<>"]+\.[A-Za-z]{2,}$/.test(email)
 // Google AdSense publisher ID, e.g. ca-pub-1234567890123456. Empty = no ads, no ad cookies.
 export const ADSENSE_ENABLED = /^(ca-)?pub-\d{10,20}$/.test((env.VITE_ADSENSE_CLIENT || "").trim());
 
-// Adsterra Native Banner. One switch turns it off (e.g. before a Google AdSense review):
+// Adsterra ads. One switch turns them all off (e.g. before a Google AdSense review):
 //   VITE_ADSTERRA_ENABLED=true
-//   VITE_ADSTERRA_NATIVE_SRC=https://<adsterra host>/<n>/<32-hex key>   (the script src Adsterra gives you)
-// The container id Adsterra expects ("container-<key>") is derived from the key in the URL.
-function adsterraNative() {
-  if ((env.VITE_ADSTERRA_ENABLED || "").trim().toLowerCase() !== "true") return null;
-  const src = (env.VITE_ADSTERRA_NATIVE_SRC || "").trim();
-  const match = src.match(/^https:\/\/[a-z0-9.-]+\/\d+\/([a-f0-9]{32})$/i);
-  return match ? { src, containerId: `container-${match[1]}` } : null;
+//   VITE_ADSTERRA_NATIVE_SRC=https://<adsterra host>/<n>/<32-hex key>   Native Banner script src
+//   VITE_ADSTERRA_BANNER_SRC=https://<adsterra host>/<n>/<32-hex key>   728x90 banner script src
+// The keys Adsterra needs (container id, atOptions.key) are taken from the URLs.
+const ADSTERRA_SRC_RE = /^https:\/\/[a-z0-9.-]+\/\d+\/([a-f0-9]{32})$/i;
+const adsterraOn = (env.VITE_ADSTERRA_ENABLED || "").trim().toLowerCase() === "true";
+
+function adsterraUnit(value) {
+  if (!adsterraOn) return null;
+  const src = (value || "").trim();
+  const match = src.match(ADSTERRA_SRC_RE);
+  return match ? { src, key: match[1].toLowerCase() } : null;
 }
-export const ADSTERRA_NATIVE = adsterraNative();
-export const ADSTERRA_ENABLED = ADSTERRA_NATIVE !== null;
+const native = adsterraUnit(env.VITE_ADSTERRA_NATIVE_SRC);
+export const ADSTERRA_NATIVE = native && { src: native.src, containerId: `container-${native.key}` };
+export const ADSTERRA_BANNER = adsterraUnit(env.VITE_ADSTERRA_BANNER_SRC);
+export const ADSTERRA_ENABLED = Boolean(ADSTERRA_NATIVE || ADSTERRA_BANNER);

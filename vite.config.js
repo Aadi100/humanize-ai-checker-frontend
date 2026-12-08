@@ -17,9 +17,10 @@ function thirdPartyScriptsPlugin(env) {
   const umamiScriptUrl = (env.VITE_UMAMI_SCRIPT_URL || "").trim();
   const adsensePub = adsensePublisherId(env);
   // Same rule as ADSTERRA_NATIVE in src/config.js; the script itself is added by the component.
+  const adsterraSrc = /^https:\/\/[a-z0-9.-]+\/\d+\/[a-f0-9]{32}$/i;
   const adsterraOn =
     (env.VITE_ADSTERRA_ENABLED || "").trim().toLowerCase() === "true" &&
-    /^https:\/\/[a-z0-9.-]+\/\d+\/[a-f0-9]{32}$/i.test((env.VITE_ADSTERRA_NATIVE_SRC || "").trim());
+    [env.VITE_ADSTERRA_NATIVE_SRC, env.VITE_ADSTERRA_BANNER_SRC].some((v) => adsterraSrc.test((v || "").trim()));
 
   const validCf = /^[A-Za-z0-9_-]{8,128}$/.test(cfToken);
   const validUmamiId = /^[A-Za-z0-9-]{8,64}$/.test(umamiId);
