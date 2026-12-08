@@ -1,7 +1,8 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "../router";
 import { ROUTES, SITE_NAME } from "../seo/site";
-import { ADSENSE_ENABLED, SITE_OWNER } from "../config";
+import { ADSENSE_ENABLED, ADSTERRA_ENABLED, SITE_OWNER } from "../config";
+import AdsterraNativeBanner from "./AdsterraNativeBanner";
 import { GuideList, LAST_UPDATED } from "./InfoPages";
 
 function Section({ id, title, children }) {
@@ -154,6 +155,8 @@ export function HomeContent() {
         />
       </Section>
 
+      <AdsterraNativeBanner />
+
       <Section id="faq" title="Frequently asked questions">
         <Faq items={ROUTES["/"].faq} />
       </Section>
@@ -295,10 +298,27 @@ export function PrivacyPage() {
         </p>
       </PolicySection>
 
-      {ADSENSE_ENABLED ? (
+      {ADSENSE_ENABLED || ADSTERRA_ENABLED ? (
         <PolicySection title="Advertising and cookies">
           <p>
-            This site shows ads provided by Google AdSense. Third-party vendors, including Google, use cookies to serve
+            This site is free because it shows ads. Our third-party advertising partners may use cookies, web beacons
+            and similar technologies to show ads, measure them and limit how often you see the same ad. They may collect
+            information such as your IP address, browser and device type, and the pages you visit, under their own
+            privacy policies. Your text is never shared with advertisers.
+          </p>
+          {ADSTERRA_ENABLED && (
+            <p>
+              Some ads are provided by Adsterra; see the{" "}
+              <a href="https://adsterra.com/privacy-policy/" target="_blank" rel="noopener noreferrer" className={POLICY_LINK}>
+                Adsterra privacy policy
+              </a>{" "}
+              for how it uses this information.
+            </p>
+          )}
+          {ADSENSE_ENABLED && (
+          <>
+          <p>
+            Some ads are provided by Google AdSense. Third-party vendors, including Google, use cookies to serve
             ads based on your previous visits to this website and other websites. Google’s use of advertising cookies
             enables it and its partners to serve ads to you based on your visits to this site and/or other sites on
             the internet.
@@ -324,9 +344,14 @@ export function PrivacyPage() {
             .
           </p>
           <p>
-            Visitors in the European Economic Area, the UK and Switzerland are asked for consent before advertising
-            cookies are used, through Google’s consent message, and can change their choice at any time. Apart from
-            advertising, the site itself sets no tracking cookies.
+            Visitors in the European Economic Area, the UK and Switzerland are asked for consent before Google’s
+            advertising cookies are used, through Google’s consent message, and can change their choice at any time.
+          </p>
+          </>
+          )}
+          <p>
+            You can also block or delete cookies in your browser settings. Apart from advertising, the site itself sets
+            no tracking cookies.
           </p>
         </PolicySection>
       ) : (

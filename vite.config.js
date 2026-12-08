@@ -16,6 +16,10 @@ function thirdPartyScriptsPlugin(env) {
   const umamiId = (env.VITE_UMAMI_WEBSITE_ID || "").trim();
   const umamiScriptUrl = (env.VITE_UMAMI_SCRIPT_URL || "").trim();
   const adsensePub = adsensePublisherId(env);
+  // Same rule as ADSTERRA_NATIVE in src/config.js; the script itself is added by the component.
+  const adsterraOn =
+    (env.VITE_ADSTERRA_ENABLED || "").trim().toLowerCase() === "true" &&
+    /^https:\/\/[a-z0-9.-]+\/\d+\/[a-f0-9]{32}$/i.test((env.VITE_ADSTERRA_NATIVE_SRC || "").trim());
 
   const validCf = /^[A-Za-z0-9_-]{8,128}$/.test(cfToken);
   const validUmamiId = /^[A-Za-z0-9-]{8,64}$/.test(umamiId);
@@ -79,8 +83,12 @@ function thirdPartyScriptsPlugin(env) {
             injectTo: "head",
           }
         );
-        // AdSense loads scripts, frames and images from many Google domains (including
-        // country-specific ones), so the policy it needs is necessarily broad.
+      }
+
+      if (adsensePub || adsterraOn) {
+        // Ad networks load scripts, frames and images from many changing domains (AdSense uses
+        // country-specific Google domains, Adsterra rotates its CDN hosts), so the policy they
+        // need is necessarily broad.
         cspContent =
           "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; " +
           "style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; " +
