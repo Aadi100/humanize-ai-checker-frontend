@@ -251,6 +251,167 @@ export const GUIDES = [
       },
     ],
   },
+  {
+    path: "/guides/how-to-humanize-ai-text",
+    title: "How to Humanize AI Text and Make It Sound Like You",
+    navTitle: "How to humanize AI text",
+    description:
+      "A practical guide to editing AI-generated drafts so they read like a real person wrote them: what gives AI text away, a step-by-step edit, and how to check your result.",
+    summary: "What makes AI text sound robotic, and a step-by-step edit that makes it yours.",
+    published: "2026-12-09",
+    readingMinutes: 7,
+    body: [
+      {
+        p: "AI tools write fast, but their first drafts tend to sound alike: smooth, balanced and a little empty. If you use AI to draft, the work that makes the text good, and makes it yours, is the edit. This guide shows what to look for and how to fix it, with or without a humanizer tool.",
+      },
+      { h2: "What makes AI text sound robotic" },
+      {
+        ul: [
+          "Even rhythm. Sentences of similar length and the same structure, paragraph after paragraph.",
+          "Stock openers and transitions, such as “In today’s fast-paced world”, “Furthermore,” and “In conclusion,”.",
+          "Inflated, generic words: “delve”, “crucial”, “multifaceted”, “testament”, “landscape”.",
+          "Safe, balanced claims with no opinion, no example and no detail only you would know.",
+          "Lists of three and tidy summaries that repeat what was just said.",
+        ],
+      },
+      { h2: "A step-by-step edit" },
+      {
+        ol: [
+          "Read the draft aloud. Anywhere you stumble or feel bored, rewrite it.",
+          "Replace generic claims with specifics: a real example, a number from your own work, a name, a place.",
+          "Vary sentence length on purpose. Follow a long sentence with a short one.",
+          "Cut stock openers and closers. Start with the point.",
+          "Swap inflated words for plain ones. “Use” instead of “utilise”, “important” instead of “paramount”.",
+          "Add your view. One honest opinion or a mistake you learned from does more than a paragraph of balance.",
+          "Check that every fact, name and citation is still correct. AI rewrites can slip.",
+        ],
+      },
+      {
+        example: {
+          label: "Before (AI draft)",
+          text: "In today’s fast-paced world, effective time management plays a crucial role in achieving success. Furthermore, it is important to leverage comprehensive strategies to optimise productivity.",
+        },
+      },
+      {
+        example: {
+          label: "After (edited)",
+          text: "I used to lose whole afternoons to email. What fixed it was boring: two blocks a day for inbox, phone off the rest of the time. My output roughly doubled.",
+        },
+      },
+      { h2: "Using a humanizer tool well" },
+      {
+        p: "A humanizer can do the first pass on stiff phrasing quickly. Choose the tone that fits where the text will be used, and a strength that matches how much you want changed: light for small fixes, strong when the structure itself feels templated. Then edit the result yourself with the steps above, because the details that make writing feel human have to come from you.",
+      },
+      { h2: "Check, then be honest about it" },
+      {
+        p: "Run the final text through an AI checker to see which passages still read as generated, and fix those by hand. Detector scores are estimates, so do not chase a number. And follow your school’s, employer’s or publisher’s rules: many allow AI help but require you to say so. Editing AI text so that it hides AI use where disclosure is required is dishonest.",
+      },
+      {
+        note: "Keep your outline, notes and earlier drafts. They are the best evidence of your own process if anyone ever questions your work.",
+      },
+    ],
+  },
+  {
+    path: "/guides/ai-detector-false-positives",
+    title: "Why AI Detectors Flag Human Writing (False Positives Explained)",
+    navTitle: "AI detector false positives",
+    description:
+      "Why AI detectors label real human writing as AI, who is affected most, a real test of famous public-domain texts, and what to do if your own work is flagged.",
+    summary: "Why detectors flag real human writing, with a test on famous texts, and what to do if it happens to you.",
+    published: "2026-12-09",
+    readingMinutes: 6,
+    body: [
+      {
+        p: "You wrote it yourself and a detector says it is AI. It is frustrating, and it happens more often than most people expect. Understanding why helps you respond calmly and with evidence.",
+      },
+      { h2: "Why it happens" },
+      {
+        p: "AI detectors learn what machine-written text usually looks like: predictable word choices, smooth structure and balanced phrasing. Human writing that happens to share those traits gets the same label. The detector is measuring resemblance, not authorship.",
+      },
+      {
+        ul: [
+          "Polished, formal writing is more predictable than casual writing.",
+          "Template-driven writing, such as reports, abstracts and five-paragraph essays, follows patterns by design.",
+          "Writers who use a limited vocabulary, including many non-native English writers, produce text detectors read as predictable.",
+          "Heavy use of grammar and rewriting tools smooths a writer’s natural quirks away.",
+          "Very short samples give the model little to judge.",
+        ],
+      },
+      { h2: "A real test on famous human writing" },
+      {
+        p: "We ran the detector on this site against 18 human-written samples, including well-known public-domain texts, and 14 AI-written ones. It flagged every AI text. It also flagged 3 of the 18 human samples as likely AI: a news article, a passage from a Dickens novel and Lincoln’s Gettysburg Address, all carefully crafted, formal prose. The other 15 scored as human or mixed.",
+      },
+      {
+        p: "That is a small test, not a benchmark, but it shows the point: even good detectors misjudge excellent human writing. Treat any score as a prompt to look closer, never as a verdict.",
+      },
+      { h2: "If your writing is flagged" },
+      {
+        ol: [
+          "Stay calm and do not rewrite everything. A score is not evidence of misconduct.",
+          "Gather your process: outline, notes, earlier drafts and the version history of your document (Google Docs and Word both keep one).",
+          "Offer to explain your work: sources you used, why you made choices, how you would write the next paragraph.",
+          "Point out that detector makers themselves warn against using scores as the only basis for a decision.",
+          "Ask what other evidence is being considered, and for the policy that applies.",
+        ],
+      },
+      { h2: "If you review other people’s work" },
+      {
+        p: "Never use a detector score alone. Compare with the writer’s earlier work, ask them to talk through the content, and check that sources and quotes are real. A conversation is far more reliable than a percentage.",
+      },
+      {
+        note: "No AI detector, including the one on this site, can prove who wrote a text. It estimates likelihood and gets some human texts wrong.",
+      },
+    ],
+  },
+  {
+    path: "/guides/can-teachers-tell-if-you-used-ai",
+    title: "Can Teachers Tell If You Used AI? What They Actually Look For",
+    navTitle: "Can teachers tell if you used AI?",
+    description:
+      "How teachers and editors spot AI-written work beyond detector scores, what the signs are, why the signs are unreliable, and how to use AI help honestly.",
+    summary: "The signs teachers notice, why they are not proof, and how to use AI help honestly.",
+    published: "2026-12-09",
+    readingMinutes: 6,
+    body: [
+      {
+        p: "Students often ask whether teachers can tell when AI helped with an assignment. The honest answer is: sometimes they suspect it, rarely can they prove it, and the surest way to avoid trouble is to be open about how you worked.",
+      },
+      { h2: "What teachers notice" },
+      {
+        ul: [
+          "A sudden jump in polish or vocabulary compared with your earlier work.",
+          "Generic, confident writing with no specifics from class discussions or readings.",
+          "Sources that do not exist or do not say what the text claims. AI tools sometimes invent citations.",
+          "A voice that changes within one assignment.",
+          "Not being able to explain or discuss the work afterwards.",
+        ],
+      },
+      { h2: "What about AI detectors?" },
+      {
+        p: "Some schools use AI detectors, but their makers and many universities warn that scores are estimates and should not be the only basis for an accusation. Detectors do wrongly flag human writing, particularly formal writing and writing by non-native English speakers, and they miss edited AI text. A good teacher treats a high score as a reason to ask questions, not as proof.",
+      },
+      { h2: "Why guessing is unreliable" },
+      {
+        p: "Every sign above also appears in honest work. A student can improve quickly, write formally or use a grammar tool. That is why more and more schools rely on process evidence: drafts, version history, in-class writing and short conversations about the work.",
+      },
+      { h2: "Using AI honestly" },
+      {
+        ol: [
+          "Read your school’s or teacher’s AI policy. Rules differ between courses.",
+          "If AI help is allowed, say how you used it (brainstorming, outline, grammar, a first draft you rewrote).",
+          "Keep your notes, outline and drafts so your process is visible.",
+          "Check every fact and citation yourself. You are responsible for what you submit.",
+          "Write the parts that show your thinking in your own words.",
+        ],
+      },
+      {
+        p: "You can also check your own draft before you hand it in: an AI checker shows which passages read as generated so you can rewrite them in your voice, and a plagiarism checker shows whether sentences match your sources too closely.",
+      },
+      {
+        note: "This guide is general information. Policies and detection tools vary by school, so follow the rules for your own course.",
+      },
+    ],
+  },
 ];
 
 export const GUIDES_BY_PATH = Object.fromEntries(GUIDES.map((guide) => [guide.path, guide]));

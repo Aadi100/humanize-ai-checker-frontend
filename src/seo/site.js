@@ -3,6 +3,7 @@
 // Plain ESM with no JSX so Node can import it directly.
 
 import { GUIDES } from "../content/guides.js";
+import { AI_DETECTOR_FAQ, AI_HUMANIZER_FAQ } from "../content/landing.js";
 
 export const SITE_NAME = "Humanizer & AI Checker";
 export const THEME_COLOR = "#FAF9F6";
@@ -81,6 +82,52 @@ export const ROUTES = {
       ],
     },
   },
+  "/ai-detector": {
+    key: "humanize",
+    variant: "detector",
+    path: "/ai-detector",
+    title: "Free AI Detector: Check if Text Was Written by AI",
+    description:
+      "Free AI content detector. Paste your text to see the probability it was written by ChatGPT or another AI, with passage-by-passage highlighting. No sign-up, text never stored.",
+    h1: "Free AI Detector",
+    intro:
+      "Find out whether text was written by AI. A trained detection model scores the whole text and highlights the passages that look generated.",
+    faq: AI_DETECTOR_FAQ,
+    breadcrumb: "AI Detector",
+    app: {
+      name: "AI Content Detector",
+      category: "UtilitiesApplication",
+      features: [
+        "Probability that text was written by AI",
+        "Passage-level highlighting of generated sections",
+        "DeBERTa-v3 model trained on the RAID benchmark",
+        "No sign-up and no text stored",
+      ],
+    },
+  },
+  "/ai-humanizer": {
+    key: "humanize",
+    variant: "humanizer",
+    path: "/ai-humanizer",
+    title: "Free AI Humanizer: Rewrite AI Text in Your Own Voice",
+    description:
+      "Free AI humanizer that rewrites stiff, AI-sounding text so it reads naturally. Choose tone and strength, keep your facts, and see the AI score before and after. No sign-up.",
+    h1: "Free AI Humanizer",
+    intro:
+      "Rewrite AI-sounding text so it reads like a person wrote it. Pick a tone and strength, keep every fact, and compare the AI score before and after.",
+    faq: AI_HUMANIZER_FAQ,
+    breadcrumb: "AI Humanizer",
+    app: {
+      name: "AI Text Humanizer",
+      category: "UtilitiesApplication",
+      features: [
+        "Natural, casual, professional and academic tones",
+        "Light, medium and strong rewrite strength",
+        "Keeps facts, names, numbers and citations",
+        "Before and after AI score comparison",
+      ],
+    },
+  },
   "/plagiarism-checker": {
     key: "plagiarism",
     path: "/plagiarism-checker",
@@ -142,7 +189,7 @@ export const ROUTES = {
     path: "/guides",
     title: `Writing Guides: AI Detection, Plagiarism & Citations | ${SITE_NAME}`,
     description:
-      "Free guides on how AI detectors work, paraphrasing without plagiarism, and citing sources in APA, MLA and Chicago.",
+      "Free guides on how AI detectors work, humanizing AI text, AI detector false positives, paraphrasing without plagiarism and citing sources.",
     h1: "Writing guides",
     intro: "Practical guides to writing honestly and well with sources and AI tools.",
     breadcrumb: "Guides",
@@ -210,12 +257,24 @@ export function buildStructuredData(route, siteUrl) {
   const pageUrl = absoluteUrl(siteUrl, route.path);
   const homeUrl = absoluteUrl(siteUrl, "/");
 
+  const orgNode = {
+    "@type": "Organization",
+    ...(homeUrl ? { "@id": `${homeUrl}#organization` } : {}),
+    name: SITE_NAME,
+    ...(homeUrl ? { url: homeUrl } : {}),
+    ...(siteUrl ? { logo: { "@type": "ImageObject", url: `${siteUrl}/icon-512.png`, width: 512, height: 512 } } : {}),
+  };
+  const orgRef = homeUrl ? { "@id": `${homeUrl}#organization` } : orgNode;
+
   if (route.path === "/") {
+    graph.push(orgNode);
     graph.push({
       "@type": "WebSite",
+      ...(homeUrl ? { "@id": `${homeUrl}#website` } : {}),
       name: SITE_NAME,
       ...(homeUrl ? { url: homeUrl } : {}),
       inLanguage: "en",
+      publisher: orgRef,
     });
   }
 
@@ -254,8 +313,8 @@ export function buildStructuredData(route, siteUrl) {
       datePublished: route.article.published,
       dateModified: route.article.modified,
       inLanguage: "en",
-      author: { "@type": "Organization", name: SITE_NAME, ...(homeUrl ? { url: homeUrl } : {}) },
-      publisher: { "@type": "Organization", name: SITE_NAME, ...(homeUrl ? { url: homeUrl } : {}) },
+      author: orgNode,
+      publisher: orgNode,
       ...(siteUrl ? { image: `${siteUrl}${OG_IMAGE_PATH}` } : {}),
     });
   }

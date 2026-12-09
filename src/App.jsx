@@ -275,7 +275,7 @@ function AppShell() {
         </main>
       ) : (
       <main className="mx-auto max-w-7xl space-y-4 px-4 py-5 sm:px-6">
-        <PageIntro route={ROUTES["/"]} />
+        <PageIntro route={route.variant ? route : ROUTES["/"]} />
 
         {/* Rewrite settings: a wrapped row on desktop, a compact grid on phones */}
         <div
@@ -555,7 +555,7 @@ function AppShell() {
             </div>
           </div>
         </section>
-        <HomeContent />
+        <HomeContent route={route} />
       </main>
       )}
       <SiteFooter />

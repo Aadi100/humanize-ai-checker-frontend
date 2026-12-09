@@ -4,6 +4,7 @@ import { ROUTES, SITE_NAME } from "../seo/site";
 import { ADSENSE_ENABLED, ADSTERRA_ENABLED, SITE_OWNER } from "../config";
 import AdsterraBanner from "./AdsterraBanner";
 import AdsterraNativeBanner from "./AdsterraNativeBanner";
+import { LANDING } from "../content/landing";
 import { GuideList, LAST_UPDATED } from "./InfoPages";
 
 function Section({ id, title, children }) {
@@ -88,7 +89,52 @@ export function PageIntro({ route }) {
   );
 }
 
-export function HomeContent() {
+// Keyword landing pages (/ai-detector, /ai-humanizer): the same tool, with their own explanation,
+// FAQ and links, so each page answers one search intent.
+function LandingContent({ route }) {
+  const sections = LANDING[route.variant].sections;
+  const other =
+    route.variant === "detector"
+      ? { to: "/ai-humanizer", title: "Humanize AI-sounding text", body: "Rewrite it in your own voice and compare the AI score before and after." }
+      : { to: "/ai-detector", title: "Check text with the AI detector", body: "See the probability that a text was written by AI, passage by passage." };
+  return (
+    <div className="space-y-10 pb-4 pt-6">
+      {sections.map((section, index) => (
+        <div key={section.id} className="space-y-10">
+          <Section id={section.id} title={section.h2}>
+            {section.paragraphs && (
+              <div className="max-w-3xl space-y-3 text-sm leading-relaxed text-zinc-600">
+                {section.paragraphs.map((text) => (
+                  <p key={text}>{text}</p>
+                ))}
+              </div>
+            )}
+            {section.list && <FeatureList items={section.list} />}
+          </Section>
+          {index === 0 && <AdsterraBanner />}
+        </div>
+      ))}
+
+      <AdsterraNativeBanner />
+
+      <Section id="faq" title="Frequently asked questions">
+        <Faq items={route.faq} />
+      </Section>
+
+      <GuideList heading="Guides for writing with AI and sources" />
+
+      <CrossLink to={other.to} title={other.title} body={other.body} />
+      <CrossLink
+        to="/plagiarism-checker"
+        title="Check your essay for plagiarism too"
+        body="Compare it with source texts or the web and see matching sentences with links."
+      />
+    </div>
+  );
+}
+
+export function HomeContent({ route }) {
+  if (route?.variant) return <LandingContent route={route} />;
   return (
     <div className="space-y-10 pb-4 pt-6">
       <Section id="how-ai-checker-works" title="How the AI checker works">
@@ -166,6 +212,16 @@ export function HomeContent() {
 
       <GuideList heading="Guides for writing with AI and sources" />
 
+      <CrossLink
+        to="/ai-detector"
+        title="Free AI detector"
+        body="How the detection model works, how to read your score and what its limits are."
+      />
+      <CrossLink
+        to="/ai-humanizer"
+        title="Free AI humanizer"
+        body="Tone and strength options, and tips for rewriting AI text so it sounds like you."
+      />
       <CrossLink
         to="/plagiarism-checker"
         title="Check your essay for plagiarism too"
@@ -415,6 +471,8 @@ export function SiteFooter() {
         <nav aria-label="Footer" className="-mx-2 flex flex-wrap sm:mx-0 sm:gap-x-4 sm:gap-y-1">
           {[
             ["/", "AI Checker"],
+            ["/ai-detector", "AI Detector"],
+            ["/ai-humanizer", "AI Humanizer"],
             ["/plagiarism-checker", "Plagiarism Checker"],
             ["/guides", "Guides"],
             ["/about", "About"],

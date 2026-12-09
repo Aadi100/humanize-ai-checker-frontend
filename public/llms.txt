@@ -1,0 +1,21 @@
+# Humanizer & AI Checker
+
+> Free AI content detector, AI humanizer and plagiarism checker. No sign-up; text is processed in memory and never stored.
+
+## Tools
+- [AI Checker & Humanizer](https://humanizer.radixyn.com/): check text for AI writing and rewrite it in a chosen tone
+- [AI Detector](https://humanizer.radixyn.com/ai-detector): probability that text was written by AI, with passage highlighting
+- [AI Humanizer](https://humanizer.radixyn.com/ai-humanizer): rewrite AI-sounding text with tone and strength controls
+- [Plagiarism Checker](https://humanizer.radixyn.com/plagiarism-checker): compare an essay with reference texts or the web
+
+## Guides
+- [How AI detectors work](https://humanizer.radixyn.com/guides/how-ai-detectors-work)
+- [How to humanize AI text](https://humanizer.radixyn.com/guides/how-to-humanize-ai-text)
+- [AI detector false positives](https://humanizer.radixyn.com/guides/ai-detector-false-positives)
+- [Can teachers tell if you used AI?](https://humanizer.radixyn.com/guides/can-teachers-tell-if-you-used-ai)
+- [Paraphrasing vs plagiarism](https://humanizer.radixyn.com/guides/paraphrasing-vs-plagiarism)
+- [How to cite sources](https://humanizer.radixyn.com/guides/how-to-cite-sources)
+
+## About
+- [About](https://humanizer.radixyn.com/about)
+- [Privacy](https://humanizer.radixyn.com/privacy)

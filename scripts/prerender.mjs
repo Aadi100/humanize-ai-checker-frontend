@@ -53,12 +53,12 @@ for (const { route, file } of pages) {
 const robotsLines = ["User-agent: *", "Allow: /", "Disallow: /api/", ""];
 if (siteUrl) {
   const today = new Date().toISOString().slice(0, 10);
-  const priority = { "/": "1.0", "/plagiarism-checker": "0.9", "/guides": "0.7" };
+  const priority = { "/": "1.0", "/ai-detector": "0.9", "/ai-humanizer": "0.9", "/plagiarism-checker": "0.9", "/guides": "0.7" };
   const legal = new Set(["/privacy", "/terms", "/about", "/contact"]);
   const urls = Object.values(ROUTES)
     .map(
       (route) =>
-        `  <url>\n    <loc>${absoluteUrl(siteUrl, route.path)}</loc>\n    <lastmod>${today}</lastmod>\n` +
+        `  <url>\n    <loc>${absoluteUrl(siteUrl, route.path)}</loc>\n    <lastmod>${route.article?.modified || today}</lastmod>\n` +
         `    <changefreq>${legal.has(route.path) ? "yearly" : route.article ? "monthly" : "weekly"}</changefreq>\n` +
         `    <priority>${priority[route.path] ?? (legal.has(route.path) ? "0.3" : "0.6")}</priority>\n  </url>`
     )
