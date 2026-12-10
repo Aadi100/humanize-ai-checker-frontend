@@ -218,7 +218,6 @@ function MatchHighlighter({ result, sourceStyles, sourcesById, selectedIdx, onSe
 
 export default function PlagiarismChecker({ text, setText, capabilities }) {
   const [references, setReferences] = useState([]);
-  const [searchWeb, setSearchWeb] = useState(false);
   const [result, setResult] = useState(null);
   const [tab, setTab] = useState("edit");
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -228,7 +227,7 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
   const essayCardRef = useRef(null);
 
   const webAvailable = Boolean(capabilities?.web_search);
-  const webActive = searchWeb && webAvailable;
+  const webActive = webAvailable; // the web is always searched when the server supports it
 
   const wordCount = useMemo(() => {
     const trimmed = text.trim();
@@ -292,7 +291,7 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
     if (!canCheck) {
       setError(
         webAvailable
-          ? "Add a reference text or turn on web search."
+          ? "Add a reference text to compare against."
           : "Add at least one reference text to compare against."
       );
       return;
@@ -533,34 +532,30 @@ export default function PlagiarismChecker({ text, setText, capabilities }) {
                 </span>
               </div>
 
-              <label
+              <div
                 title={
                   webAvailable
-                    ? "Search the web for the essay's most distinctive sentences"
+                    ? "Every check searches the web for the essay's most distinctive sentences"
                     : "Web search isn't enabled on this server (TAVILY_API_KEY)"
                 }
-                className={`flex items-start gap-2.5 rounded-lg border border-stone-200 bg-[#FDFCF9] px-3 py-2.5 text-xs ${
-                  webAvailable ? "cursor-pointer text-zinc-700" : "cursor-not-allowed text-zinc-400"
+                className={`flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-xs ${
+                  webAvailable
+                    ? "border-emerald-200 bg-emerald-50/60 text-zinc-700"
+                    : "border-stone-200 bg-[#FDFCF9] text-zinc-400"
                 }`}
               >
-                <input
-                  type="checkbox"
-                  disabled={!webAvailable}
-                  checked={webActive}
-                  onChange={(e) => setSearchWeb(e.target.checked)}
-                  className="mt-0.5 h-3.5 w-3.5 rounded border-stone-300 accent-zinc-900 disabled:cursor-not-allowed"
-                />
+                <Globe className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${webAvailable ? "text-emerald-600" : ""}`} />
                 <span>
                   <span className="flex items-center gap-1.5 font-medium">
-                    <Globe className="h-3.5 w-3.5" /> Search the web
+                    Web search {webAvailable ? "· always on" : "· unavailable"}
                   </span>
                   <span className="mt-0.5 block text-[11px] text-zinc-500">
                     {webAvailable
-                      ? "Searches distinctive sentences as exact phrases and links matching pages."
+                      ? "Every check searches distinctive sentences as exact phrases and links matching pages. Reference texts below are optional extras."
                       : "Not available on this server — compare against a reference text instead."}
                   </span>
                 </span>
-              </label>
+              </div>
 
               {references.map((ref, idx) => (
                 <div key={ref.key} className="rounded-lg border border-stone-200 bg-[#FDFCF9]">
