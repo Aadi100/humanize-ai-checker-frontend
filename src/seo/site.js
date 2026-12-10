@@ -252,7 +252,7 @@ function jsonLdScript(data) {
   return `<script type="application/ld+json">${json}</script>`;
 }
 
-export function buildStructuredData(route, siteUrl) {
+export function buildStructuredData(route, siteUrl, contactEmail = "") {
   const graph = [];
   const pageUrl = absoluteUrl(siteUrl, route.path);
   const homeUrl = absoluteUrl(siteUrl, "/");
@@ -263,6 +263,9 @@ export function buildStructuredData(route, siteUrl) {
     name: SITE_NAME,
     ...(homeUrl ? { url: homeUrl } : {}),
     ...(siteUrl ? { logo: { "@type": "ImageObject", url: `${siteUrl}/icon-512.png`, width: 512, height: 512 } } : {}),
+    ...(contactEmail
+      ? { email: contactEmail, contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: contactEmail } }
+      : {}),
   };
   const orgRef = homeUrl ? { "@id": `${homeUrl}#organization` } : orgNode;
 
@@ -332,7 +335,7 @@ export function buildStructuredData(route, siteUrl) {
   return graph.length ? { "@context": "https://schema.org", "@graph": graph } : null;
 }
 
-export function buildHeadTags(route, siteUrl) {
+export function buildHeadTags(route, siteUrl, contactEmail = "") {
   const pageUrl = route.noindex ? "" : absoluteUrl(siteUrl, route.path);
   const imageUrl = siteUrl ? `${siteUrl}${OG_IMAGE_PATH}` : "";
   const robots = route.noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1";
@@ -367,7 +370,7 @@ export function buildHeadTags(route, siteUrl) {
   );
   if (imageUrl) tags.push(`<meta name="twitter:image" content="${escapeAttr(imageUrl)}" />`);
 
-  const structured = route.noindex ? null : buildStructuredData(route, siteUrl);
+  const structured = route.noindex ? null : buildStructuredData(route, siteUrl, contactEmail);
   if (structured) tags.push(jsonLdScript(structured));
 
   return tags.join("\n    ");

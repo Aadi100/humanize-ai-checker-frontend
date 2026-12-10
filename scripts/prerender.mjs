@@ -18,6 +18,8 @@ if (siteUrl && !/^https?:\/\/[^/\s]+$/i.test(siteUrl)) {
   console.warn(`[prerender] Ignoring invalid VITE_SITE_URL "${siteUrl}" (expected e.g. https://example.com).`);
   siteUrl = "";
 }
+const rawContact = (env.VITE_CONTACT_EMAIL || "").trim();
+const contactEmail = /^[^@\s<>"]+@[^@\s<>"]+\.[A-Za-z]{2,}$/.test(rawContact) ? rawContact : "";
 if (!siteUrl) {
   console.warn(
     "[prerender] VITE_SITE_URL is not set: canonical URLs, og:url/og:image and sitemap.xml are skipped.\n" +
@@ -43,7 +45,7 @@ const pages = [
 for (const { route, file } of pages) {
   const appHtml = render(route.path);
   const html = template
-    .replace(/<!--seo-start-->[\s\S]*?<!--seo-end-->/, buildHeadTags(route, siteUrl))
+    .replace(/<!--seo-start-->[\s\S]*?<!--seo-end-->/, buildHeadTags(route, siteUrl, contactEmail))
     .replace('<div id="root"></div>', () => `<div id="root">${appHtml}</div>`);
   await fs.mkdir(path.dirname(path.join(distDir, file)), { recursive: true });
   await fs.writeFile(path.join(distDir, file), html, "utf-8");

@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "../router";
 import { ROUTES, SITE_NAME } from "../seo/site";
-import { ADSENSE_ENABLED, ADSTERRA_ENABLED, SITE_OWNER } from "../config";
+import { ADSENSE_ENABLED, ADSTERRA_ENABLED, CONTACT_EMAIL, SITE_OWNER } from "../config";
 import AdsterraBanner from "./AdsterraBanner";
 import AdsterraNativeBanner from "./AdsterraNativeBanner";
 import { LANDING } from "../content/landing";
@@ -431,8 +431,14 @@ export function PrivacyPage() {
       <PolicySection title="Your choices and contact">
         <p>
           You can ask us to delete a contact-form message you sent, or ask any question about this policy, through the{" "}
-          <Link to="/contact" className={POLICY_LINK}>contact page</Link>. We may update this policy; the date above
-          shows the latest version.
+          <Link to="/contact" className={POLICY_LINK}>contact page</Link>
+          {CONTACT_EMAIL && (
+            <>
+              {" "}or by email at{" "}
+              <a href={`mailto:${CONTACT_EMAIL}`} className={POLICY_LINK}>{CONTACT_EMAIL}</a>
+            </>
+          )}
+          . We may update this policy; the date above shows the latest version.
         </p>
       </PolicySection>
     </article>
