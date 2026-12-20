@@ -3,7 +3,7 @@
 //
 // Events from /api/check/stream:    analyzing · scoring {done,total}
 // Events from /api/humanize/stream: writing {total} · original_scored {score} ·
-//   candidate_written {done,total} · candidate_failed · candidate_scored {done,total,score} ·
+//   writing_more {total} · candidate_written {done,total} · candidate_failed · candidate_scored {done,total,score} ·
 //   picked {voice,score,tried,total,skipped} · analyzing_winner · refining {round,of,score} ·
 //   refined {round,score,kept}
 
@@ -32,6 +32,8 @@ export function reduceProgress(state, event) {
     case "scoring":
       return { ...state, scoring: { done: event.done, total: event.total } };
     case "writing":
+      return { ...state, total: event.total };
+    case "writing_more": // none of the first versions was clearly human: a second batch is written
       return { ...state, total: event.total };
     case "original_scored":
       return { ...state, originalScore: event.score };
@@ -85,6 +87,7 @@ export function describeProgress(state) {
   let headline;
   if (refine?.active) headline = `Polishing flagged passages (round ${refine.round} of ${refine.of})…`;
   else if (picked || state.finalizing) headline = "Preparing your result…";
+  else if (total > 3 && written <= 3) headline = `No version was clearly human yet, writing ${total - 3} more…`;
   else if (scored > 0) headline = `Comparing versions (${scored} of ${total} scored)…`;
   else if (written > 0) headline = `Writing versions (${written} of ${total} ready)…`;
   else headline = `Writing ${total} versions in different voices…`;
