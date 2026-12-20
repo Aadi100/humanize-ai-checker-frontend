@@ -548,6 +548,10 @@ function AppShell() {
                         delta={scoreDelta}
                       />
                     )}
+                    <p className="text-[11px] leading-relaxed text-zinc-500 sm:col-span-2">
+                      Scores are estimates from one detection model, not proof of who wrote the text.
+                      Other detectors (GPTZero, Turnitin and others) may score the same text differently.
+                    </p>
                   </div>
                 ) : !progress && (
                   <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-stone-200 bg-[#FDFCF9] p-6 text-center sm:p-10">
