@@ -186,7 +186,7 @@ export function HomeContent({ route }) {
           items={[
             {
               title: "A full rewrite by a language model",
-              body: "The humanizer uses DeepSeek to rewrite your text in your own words, keeping every fact, name, number and citation, and your paragraph breaks.",
+              body: "The humanizer uses an AI language model to rewrite your text in your own words, keeping every fact, name, number and citation, and your paragraph breaks.",
             },
             {
               title: "Tone and strength",
@@ -335,7 +335,7 @@ export function PrivacyPage() {
       <PolicySection title="Third-party processing of your text">
         <p>
           Your text only leaves our server when you choose a feature that needs it. The <strong>humanizer</strong>{" "}
-          sends the text to our AI rewriting provider (DeepSeek) to produce the rewrite. <strong>Web search</strong>{" "}
+          sends the text to our third-party AI rewriting provider (a language-model service) to produce the rewrite. <strong>Web search</strong>{" "}
           in the plagiarism checker sends short phrases from your essay to our search provider (Tavily) to find
           matching pages. The AI checker’s detection model and reference-text comparison run entirely on our own
           server.

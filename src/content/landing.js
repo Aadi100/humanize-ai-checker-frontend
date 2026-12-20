@@ -32,7 +32,7 @@ export const AI_DETECTOR_FAQ = [
 export const AI_HUMANIZER_FAQ = [
   {
     q: "What does an AI humanizer do?",
-    a: "It rewrites text so it reads like a person wrote it: varied sentence length, plain concrete wording and a consistent voice instead of stiff, generic phrasing. This humanizer uses the DeepSeek language model and keeps your facts, names, numbers, citations and paragraph breaks.",
+    a: "It rewrites text so it reads like a person wrote it: varied sentence length, plain concrete wording and a consistent voice instead of stiff, generic phrasing. This humanizer uses an AI language model and keeps your facts, names, numbers, citations and paragraph breaks.",
   },
   {
     q: "Will the humanized text pass AI detectors?",
@@ -93,7 +93,7 @@ export const LANDING = {
         id: "how-the-humanizer-works",
         h2: "How this AI humanizer works",
         paragraphs: [
-          "Paste your text, choose a tone and a strength, and select Humanize. The text is rewritten by the DeepSeek language model with instructions to keep every fact, name, number, date, quotation and citation, keep the same language and paragraph breaks, and write in the same point of view. The original and the rewrite are then both scored by our AI detection model so you can compare them side by side.",
+          "Paste your text, choose a tone and a strength, and select Humanize. The text is rewritten by an AI language model with instructions to keep every fact, name, number, date, quotation and citation, keep the same language and paragraph breaks, and write in the same point of view. The original and the rewrite are then both scored by our AI detection model so you can compare them side by side.",
         ],
       },
       {

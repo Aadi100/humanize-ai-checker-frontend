@@ -5,7 +5,7 @@ This is the web app for the AI Checker, Text Humanizer and Plagiarism Checker. I
 Backend API: [humanize-ai-checker-backend](https://github.com/Aadi100/humanize-ai-checker-backend)
 
 ## Features
-- **AI Checker & Humanizer:** paste a draft to see the AI score from the server's detection model, passage-by-passage highlighting and style statistics. The humanizer rewrites the draft with DeepSeek in a chosen tone and strength and shows the score before and after.
+- **AI Checker & Humanizer:** paste a draft to see the AI score from the server's detection model, passage-by-passage highlighting and style statistics. The humanizer rewrites the draft with an AI language model in a chosen tone and strength and shows the score before and after.
 - **Plagiarism Checker:** compare an essay against up to 3 pasted or uploaded (`.txt`, `.md`) reference texts and/or the web. Matches are highlighted per source as exact, near-exact or partial. Clicking a sentence shows the matching source passage and a link to it.
 
 `GET /api/capabilities` reports the detector state (`loading`, `ready`, `error`, `not_installed`), whether the humanizer and web search are configured; the UI shows the model status and enables buttons accordingly.

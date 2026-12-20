@@ -21,7 +21,7 @@ const HOME_FAQ = [
   },
   {
     q: "What does the AI humanizer change?",
-    a: "It sends your text to the DeepSeek language model with instructions to rewrite it in the tone and strength you choose, keeping every fact, name, number and citation, the same language and your paragraph breaks. The result is then scored again by the detection model so you can compare before and after.",
+    a: "It sends your text to an AI language model with instructions to rewrite it in the tone and strength you choose, keeping every fact, name, number and citation, the same language and your paragraph breaks. The result is then scored again by the detection model so you can compare before and after.",
   },
   {
     q: "Can I use the humanizer for school or work?",
