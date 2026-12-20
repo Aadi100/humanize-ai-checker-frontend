@@ -9,8 +9,10 @@ import {
   Sparkles,
   ScanSearch,
   BookOpen,
+  Loader2,
 } from "lucide-react";
 import { checkText, getCapabilities, humanizeText, recordVisit } from "./api/client";
+import AnalysisProgress from "./components/AnalysisProgress";
 import ScoreGauge from "./components/ScoreGauge";
 import SentenceHighlighter from "./components/SentenceHighlighter";
 import MetricsPanel from "./components/MetricsPanel";
@@ -24,6 +26,7 @@ import {
   SiteFooter,
 } from "./components/SeoContent";
 import { AboutPage, ContactPage, GuidePage, GuidesIndexPage, TermsPage } from "./components/InfoPages";
+import { initialProgress, reduceProgress } from "./progress";
 import { Link, RouterProvider, useRouter } from "./router";
 import { ROUTES, applyHead, resolveRoute } from "./seo/site";
 import { CHIP_BTN, ICON_BTN, PRIMARY_BTN, SECONDARY_BTN, SEG_BTN, revealOnSmallScreens } from "./ui";
@@ -102,6 +105,7 @@ function AppShell() {
   const [humanizeResult, setHumanizeResult] = useState(null);
   const [inputTab, setInputTab] = useState("edit");
   const [loadingAction, setLoadingAction] = useState(null);
+  const [progress, setProgress] = useState(null); // live status of the running check/rewrite
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const resultsRef = useRef(null);
@@ -150,8 +154,10 @@ function AppShell() {
     }
     setError("");
     setLoadingAction("check");
+    setProgress(initialProgress("check"));
+    revealOnSmallScreens(resultsRef);
     try {
-      const res = await checkText({ text });
+      const res = await checkText({ text, onProgress: (ev) => setProgress((p) => reduceProgress(p, ev)) });
       setCheckResult(res);
       setInputTab("highlights");
       revealOnSmallScreens(resultsRef);
@@ -159,6 +165,7 @@ function AppShell() {
       setError(err.message || "Failed to analyze text.");
     } finally {
       setLoadingAction(null);
+      setProgress(null);
     }
   }
 
@@ -169,8 +176,15 @@ function AppShell() {
     }
     setError("");
     setLoadingAction("humanize");
+    setProgress(initialProgress("humanize"));
+    revealOnSmallScreens(resultsRef);
     try {
-      const res = await humanizeText({ text, tone, strength });
+      const res = await humanizeText({
+        text,
+        tone,
+        strength,
+        onProgress: (ev) => setProgress((p) => reduceProgress(p, ev)),
+      });
       setHumanizeResult(res);
       setCheckResult(res.before_check);
       revealOnSmallScreens(resultsRef);
@@ -178,6 +192,7 @@ function AppShell() {
       setError(err.message || "Failed to rewrite text.");
     } finally {
       setLoadingAction(null);
+      setProgress(null);
     }
   }
 
@@ -439,9 +454,15 @@ function AppShell() {
                   disabled={loadingAction !== null || !detectorReady}
                   title={detectorReady ? undefined : detectorStatus.text}
                   onClick={handleCheck}
-                  className={SECONDARY_BTN}
+                  className={`${SECONDARY_BTN} inline-flex items-center justify-center gap-1.5`}
                 >
-                  {loadingAction === "check" ? "Checking..." : "Check AI"}
+                  {loadingAction === "check" ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden="true" /> Checking…
+                    </>
+                  ) : (
+                    "Check AI"
+                  )}
                 </button>
                 <button
                   type="button"
@@ -454,9 +475,15 @@ function AppShell() {
                         : detectorStatus.text
                   }
                   onClick={handleHumanize}
-                  className={PRIMARY_BTN}
+                  className={`${PRIMARY_BTN} inline-flex items-center justify-center gap-1.5`}
                 >
-                  {loadingAction === "humanize" ? "Rewriting..." : "Humanize"}
+                  {loadingAction === "humanize" ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden="true" /> Rewriting…
+                    </>
+                  ) : (
+                    "Humanize"
+                  )}
                 </button>
               </div>
             </div>
@@ -490,68 +517,76 @@ function AppShell() {
                   </button>
                 </div>
               ) : (
-                <span className="text-xs text-zinc-500">Ready</span>
+                <span className="text-xs text-zinc-500">{progress ? "Working…" : "Ready"}</span>
               )}
             </div>
 
-            <div className="flex flex-1 flex-col space-y-4 p-4">
-              {activeCheck ? (
-                <div
-                  className={`grid gap-3 ${
-                    humanizeResult ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"
-                  }`}
-                >
-                  <ScoreGauge
-                    title={humanizeResult ? "Original Draft" : "AI Signal"}
-                    score={activeCheck.overall_score}
-                    verdict={activeCheck.verdict}
-                  />
-                  {humanizeResult && (
+            <div className="flex flex-1 flex-col space-y-4 p-4" aria-busy={progress ? true : undefined}>
+              {progress && <AnalysisProgress state={progress} />}
+              {/* An earlier result stays visible but dimmed while a new run is in progress. */}
+              <div
+                className={`flex flex-1 flex-col space-y-4 transition-opacity ${
+                  progress ? "pointer-events-none opacity-40" : ""
+                }`}
+              >
+                {activeCheck ? (
+                  <div
+                    className={`grid gap-3 ${
+                      humanizeResult ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"
+                    }`}
+                  >
                     <ScoreGauge
-                      title="Edited Copy"
-                      score={humanizeResult.after_check.overall_score}
-                      verdict={humanizeResult.after_check.verdict}
-                      delta={scoreDelta}
+                      title={humanizeResult ? "Original Draft" : "AI Signal"}
+                      score={activeCheck.overall_score}
+                      verdict={activeCheck.verdict}
                     />
-                  )}
-                </div>
-              ) : (
-                <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-stone-200 bg-[#FDFCF9] p-6 text-center sm:p-10">
-                  <p className="font-editorial text-base font-medium text-zinc-800">
-                    Nothing analyzed yet
-                  </p>
-                  <p className="mt-1 max-w-xs text-xs leading-relaxed text-zinc-500">
-                    Paste a draft on the left and select{" "}
-                    <strong className="font-medium text-zinc-700">Check AI</strong>{" "}
-                    or{" "}
-                    <strong className="font-medium text-zinc-700">Humanize</strong>{" "}
-                    to score it with our AI-detection model, sentence by sentence.
-                  </p>
-                </div>
-              )}
-
-              {humanizeResult && (
-                <div className="space-y-2">
-                  <div className="rounded-lg border border-stone-200 bg-[#FDFCF9] p-4 text-[15px] leading-[1.75] text-zinc-800 whitespace-pre-wrap">
-                    {humanizeResult.humanized_text}
+                    {humanizeResult && (
+                      <ScoreGauge
+                        title="Edited Copy"
+                        score={humanizeResult.after_check.overall_score}
+                        verdict={humanizeResult.after_check.verdict}
+                        delta={scoreDelta}
+                      />
+                    )}
                   </div>
-                  {humanizeResult.notes?.length > 0 && (
-                    <p className="text-xs text-zinc-500">
-                      {humanizeResult.notes.join(" ")}
+                ) : !progress && (
+                  <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-stone-200 bg-[#FDFCF9] p-6 text-center sm:p-10">
+                    <p className="font-editorial text-base font-medium text-zinc-800">
+                      Nothing analyzed yet
                     </p>
-                  )}
-                </div>
-              )}
+                    <p className="mt-1 max-w-xs text-xs leading-relaxed text-zinc-500">
+                      Paste a draft on the left and select{" "}
+                      <strong className="font-medium text-zinc-700">Check AI</strong>{" "}
+                      or{" "}
+                      <strong className="font-medium text-zinc-700">Humanize</strong>{" "}
+                      to score it with our AI-detection model, sentence by sentence.
+                    </p>
+                  </div>
+                )}
 
-              {activeCheck && (
-                <MetricsPanel
-                  metrics={
-                    humanizeResult
-                      ? humanizeResult.after_check.metrics
-                      : activeCheck.metrics
-                  }
-                />
-              )}
+                {humanizeResult && (
+                  <div className="space-y-2">
+                    <div className="rounded-lg border border-stone-200 bg-[#FDFCF9] p-4 text-[15px] leading-[1.75] text-zinc-800 whitespace-pre-wrap">
+                      {humanizeResult.humanized_text}
+                    </div>
+                    {humanizeResult.notes?.length > 0 && (
+                      <p className="text-xs text-zinc-500">
+                        {humanizeResult.notes.join(" ")}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {activeCheck && (
+                  <MetricsPanel
+                    metrics={
+                      humanizeResult
+                        ? humanizeResult.after_check.metrics
+                        : activeCheck.metrics
+                    }
+                  />
+                )}
+              </div>
             </div>
           </div>
         </section>
