@@ -79,6 +79,17 @@ export default function AnalysisProgress({ state }) {
           ))}
         </ol>
       )}
+
+      {state.preview && (
+        <div className="mt-4 border-t border-stone-200 pt-3">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+            Best version so far · {Math.round(state.preview.score)}% AI · still improving
+          </p>
+          <p className="mt-2 max-h-52 overflow-y-auto whitespace-pre-wrap rounded-md border border-stone-200 bg-white p-3 text-[13px] leading-relaxed text-zinc-700">
+            {state.preview.text}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

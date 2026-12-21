@@ -5,7 +5,7 @@
 // Events from /api/humanize/stream: writing {total} · original_scored {score} ·
 //   writing_more {total} · candidate_written {done,total} · candidate_failed · candidate_scored {done,total,score} ·
 //   picked {voice,score,tried,total,skipped} · analyzing_winner · refining {round,of,score} ·
-//   refined {round,score,kept}
+//   refined {round,score,kept} · preview {text,score,voice} (best version found so far)
 
 export function initialProgress(kind, now = Date.now()) {
   return {
@@ -21,6 +21,7 @@ export function initialProgress(kind, now = Date.now()) {
     originalScore: null,
     bestScore: null,
     picked: null, // {voice, score, tried, skipped}
+    preview: null, // {text, score}: the best version so far, shown while the rest still runs
     finalizing: false,
     refine: null, // {round, of, score, active, kept, result}
   };
@@ -35,6 +36,8 @@ export function reduceProgress(state, event) {
       return { ...state, total: event.total };
     case "writing_more": // none of the first versions was clearly human: a second batch is written
       return { ...state, total: event.total };
+    case "preview":
+      return { ...state, preview: { text: event.text, score: event.score } };
     case "original_scored":
       return { ...state, originalScore: event.score };
     case "candidate_written":
